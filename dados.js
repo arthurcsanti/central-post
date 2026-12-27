@@ -1,4 +1,4 @@
-﻿// Central Post no celular - o que fica guardado no aparelho (IndexedDB). Nada sai daqui para a internet.
+﻿// Central Post no celular - o que fica guardado no aparelho (IndexedDB). Daqui só sai para o Google Drive da própria pessoa, se ela ligar (nuvem.js).
 (function () {
   'use strict';
   const LOJAS = ['cfg', 'perfis', 'pecas', 'fotos', 'fontes'];

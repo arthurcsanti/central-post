@@ -1,11 +1,39 @@
 ﻿// Central Post - catálogo de modelos e montagem de carrossel. Serve no computador e no celular (não fala com a tela).
-// Linha do catálogo: [desenho, esquema (e escuro, c claro, m cor da marca, p neutro), grupo, nome, linha de cima, título, apoio, {mais textos, r: 1 = só restaurante}]
+// Linha do catálogo: [desenho, esquema (e escuro, c claro, m cor da marca, p neutro, k papel), grupo, nome, linha de cima, título, apoio, {mais textos, r: 1 = só restaurante}]
 var CAT = (function () {
-  var C = {}, DS = typeof DZ !== 'undefined' ? DZ : require('./desenhos.js'), E = { e: 'escuro', c: 'claro', m: 'marca', p: 'painel' };
+  var C = {}, DS = typeof DZ !== 'undefined' ? DZ : require('./desenhos.js'), E = { e: 'escuro', c: 'claro', m: 'marca', p: 'painel', k: 'papel' };
   C.FORMATOS = { post: ['Post 4:5', 1080, 1350], quadrado: ['Quadrado', 1080, 1080], story: ['Story e Reels', 1080, 1920] };
   C.TIPOS = [['post', 'Posts'], ['carrossel', 'Carrossel'], ['continuo', 'Carrossel contínuo'], ['story', 'Stories'], ['video', 'Títulos para vídeo'], ['capa', 'Capas e ícones'], ['cardapio', 'Cardápio de evento'], ['pdf', 'Material em PDF'], ['slide', 'Apresentação']];
 
   var POST = [
+    // papel rasgado e símbolo gigante
+    ['chave', 'e', 'Papel e brasa', 'Foto rasgada e símbolo', '', 'Sol&\nFamília&\nAmigos&\nCarne', ''],
+    ['papel', 'k', 'Papel e brasa', 'Capa de menu', 'Data especial', 'Menu de *festa*', 'Arraste para ver o menu'],
+    ['lockup', 'e', 'Papel e brasa', 'Foto com assinatura', 'Almoço', 'Executivo', 'Ter a sex  |  00h às 00h'],
+    ['nomeprato', 'e', 'Papel e brasa', 'Nome na etiqueta', '', 'Nome do produto', 'O que ele tem, em uma linha.'],
+    ['recado', 'e', 'Papel e brasa', 'Recado sobre a foto', '', 'Não deixe para a última hora', 'Reserve pelo link da bio'],
+    ['encontro', 'e', 'Papel e brasa', 'Encontro de duas pessoas', '00 de mês', 'Noite a *quatro mãos*', 'Nome de um  +  Nome do outro'],
+    ['simbologigante', 'e', 'Papel e brasa', 'Símbolo gigante', 'É hoje', 'O fogo já está *aceso*', 'Uma frase curta.'],
+    ['simbologigante', 'm', 'Papel e brasa', 'Símbolo gigante, cor da marca', 'Hoje', 'Nos vemos à *mesa*', 'Reserve por mensagem.'],
+    ['simbologigante', 'k', 'Papel e brasa', 'Símbolo gigante, papel', 'Aviso', 'Novo *horário*', 'Conte o que muda.'],
+    ['fotorasgo', 'e', 'Papel e brasa', 'Foto rasgada em cima', 'Novidade', 'Nome do *produto*', 'Uma linha que dê vontade.'],
+    ['fotorasgo', 'k', 'Papel e brasa', 'Foto rasgada, papel', 'Feito aqui', 'Do *nosso* jeito', 'Conte o detalhe que faz diferença.'],
+    ['papel', 'e', 'Papel e brasa', 'Capa escura', 'Agenda', 'O que vem *aí*', 'Arraste para ver'],
+    ['cardapiopapel', 'k', 'Papel e brasa', 'Menu no papel', 'R$ 00 por pessoa', 'Menu da *noite*', '', { r: 1, c: '# Entrada\nNome do prato | o que vem nele\n# Principal\nNome do prato | o que vem nele\nNome do prato | o que vem nele\n# Sobremesa\nNome do doce | o que vem nele' }],
+    ['precofoto', 'e', 'Foto e letra', 'Prato, descrição e preço', '', 'Nome do prato', 'O que vem nele, em uma linha.', { n: '00' }],
+    ['marcatexto', 'e', 'Foto e letra', 'Nome marcado sobre a foto', '', 'Nome do prato', 'Do jeito da casa'],
+    ['eventopreco', 'e', 'Foto e letra', 'Evento com preço', '', 'Noite aberta', 'Com *música* ao vivo *00/00*', { n: 'R$ 00' }],
+    ['duvidacapa', 'e', 'Foto e letra', 'Frase leve com negrito', '', '5 principais *dúvidas* sobre a *casa*', ''],
+    ['duvida', 'm', 'Foto e letra', 'Pergunta com foto à esquerda', '', 'Tem opção *sem carne?*', 'Responda aqui em duas ou três linhas.'],
+    ['duvidaesq', 'm', 'Foto e letra', 'Pergunta com foto à direita', '', 'Como funciona o *acesso?*', 'Responda aqui em duas ou três linhas.'],
+    ['cena', 'e', 'Foto e letra', 'Duas frases na foto', 'Data ou *tema*', '', '', { l: ['Não deixe para amanhã', 'o que dá para viver hoje'] }],
+    ['anotado', 'e', 'Foto e letra', 'Foto com anotações', 'Dia *especial*', '', '', { b: '00.00', l: ['Primeira nota', 'Segunda nota', 'Terceira nota', 'Quarta nota'] }],
+    ['trio', 'e', 'Foto e letra', 'Três pratos redondos', 'O que pedir na sua', 'Primeira vez', '', { l: ['Entrada', 'Principal', 'Sobremesa'] }],
+    ['experiencia', 'e', 'Foto e letra', 'A experiência, em tópicos', 'Nome do *evento* | 00.00', 'A experiência', '', { l: ['Jantar a 4 mãos', '00 etapas', 'Harmonização guiada', 'Cozinha na brasa'] }],
+    ['convidado', 'e', 'Foto e letra', 'Apresentar uma pessoa', 'Nome do *evento* | 00.00', 'Nome do *convidado*', 'Conte quem é, o que faz e o que traz para a noite, em quatro ou cinco linhas.'],
+    ['blocobaixo', 'm', 'Foto e letra', 'Foto rasgada e bloco de cor', '', '*Nesta data,* venha ter uma experiência de verdade.', '{arroba}'],
+    ['itens', 'k', 'Foto e letra', 'Menu em linhas', 'Nome da *data* | 0000', 'Pista fria', '*Em formato de ilha,* à vontade a noite toda', { n: 'Livre', b: 'Menu *02/07*', l: ['Primeiro item', 'Segundo item', 'Terceiro item', 'Quarto item', 'Quinto item', 'Sexto item', 'Sétimo item', 'Oitavo item'] }],
+    ['cardapiorustico', 'e', 'Foto e letra', 'Cardápio escuro com preços', 'Executivo | *Ter a sex* | 00h às 00h', 'Da brasa', '', { r: 1, c: 'Nome do prato. | O que vem nele, em uma ou duas linhas. | 00\nNome do prato. | O que vem nele, em uma ou duas linhas. | 00\nNome do prato. | O que vem nele, em uma ou duas linhas. | 00\nNome do prato. | O que vem nele, em uma ou duas linhas. | 00' }],
     // só texto
     ['manifesto', 'e', 'Só texto', 'Frase forte', 'Sem pressa', 'O que é *bom* leva tempo', 'Uma frase curta, que a pessoa lê em dois segundos.'],
     ['manifesto', 'm', 'Só texto', 'Frase na cor da marca', '{nome}', 'Hoje é dia de fazer *diferente*', ''],
@@ -21,8 +49,8 @@ var CAT = (function () {
     ['lista', 'c', 'Só texto', 'Lista de dicas', 'Salve este post', 'Cinco *dicas* rápidas', '', { l: ['Primeira dica', 'Segunda dica', 'Terceira dica', 'Quarta dica', 'Quinta dica'] }],
     ['pergunta', 'e', 'Só texto', 'Pergunta e resposta', '', 'Preciso reservar?', '', { c: 'Responda em duas linhas. Se couber, diga onde a pessoa encontra mais detalhes.' }],
     ['pergunta', 'c', 'Só texto', 'Mito ou verdade', '', 'Mito ou verdade?', '', { c: 'Escreva a afirmação e conte a resposta na legenda.' }],
-    ['faixa', 'e', 'Só texto', 'Faixa inclinada', 'É hoje', 'Vem que é *hoje*', 'Esperamos você.'],
-    ['faixa', 'c', 'Só texto', 'Últimas vagas', 'Últimas vagas', 'Está *acabando*', 'Fale com a gente e garanta a sua.'],
+    ['finovazio', 'k', 'Só texto', 'Anúncio no papel', 'Hoje', 'Uma noite *especial*', 'Esperamos você.', { x: 1 }],
+    ['finovazio', 'e', 'Só texto', 'Últimos lugares', 'Reservas', 'Poucos *lugares*', 'Ainda é possível reservar.'],
     ['cartaz', 'e', 'Só texto', 'Cartaz', '', 'Noite *especial*', '00 de mês, às 20h'],
     ['cartaz', 'c', 'Só texto', 'Cartaz claro', '', 'Vagas *abertas*', 'Mande seu currículo até 00/00.'],
     ['dividido', 'e', 'Só texto', 'Dividido com ícone', 'Novidade', 'Agora também no *almoço*', '', { c: 'Conte os dias, os horários e o que muda.', ic: 'sol' }],
@@ -33,17 +61,17 @@ var CAT = (function () {
     ['gigante', 'c', 'Só texto', 'Sexta', 'Fim de semana', 'Sexta', 'A semana acabou. O resto a gente resolve.'],
     ['horario', 'e', 'Só texto', 'Horários da semana', '', 'Nossos horários', '', { l: ['Segunda | Fechado', 'Terça a quinta | 00h às 00h', 'Sexta e sábado | 00h às 00h', 'Domingo | 00h às 00h'] }],
     ['horario', 'c', 'Só texto', 'Horário de feriado', '', 'No feriado', '', { ic: 'data', l: ['Véspera | 00h às 00h', 'Feriado | Fechado', 'Dia seguinte | Normal'] }],
-    ['selo', 'e', 'Só texto', 'Selo redondo', 'Só esta semana', 'Peça e *ganhe*', 'Explique a regra em uma linha.'],
+    ['finolista', 'k', 'Só texto', 'Lista no papel', 'Carta', 'Título da *lista*', '', { x: 1, l: ['Primeiro item | 00', 'Segundo item | 00', 'Terceiro item | 00', 'Quarto item | 00'] }],
     ['selo', 'c', 'Só texto', 'Selo de aprovação', 'Feito aqui', 'Receita da casa', 'Do nosso jeito, do começo ao fim.'],
-    ['cupom', 'e', 'Só texto', 'Cupom de desconto', 'Para você', 'Um *presente* da casa', 'Mostre este post para usar. Um por pessoa.'],
-    ['cupom', 'c', 'Só texto', 'Aniversariante', 'Aniversário', 'Este mês é *seu*', 'Traga um documento com foto.', { n: 'Brinde', a: 'No mês do aniversário' }],
+    ['finoconvite', 'k', 'Só texto', 'Convite no papel', 'Você está convidado', 'Um *presente* da casa', 'Explique em uma ou duas linhas.', { x: 1 }],
+    ['finoconvite', 'e', 'Só texto', 'Aniversariantes do mês', 'Aniversário', 'Este mês é *seu*', 'Celebre com a gente. Reserve por mensagem.', { a: 'Mês de 0000' }],
     ['colunas', 'e', 'Só texto', 'Comparação', '', 'Qual é o *seu*?', '', { l: ['Opção 1 | Descreva a primeira em poucas palavras.', 'Opção 2 | Descreva a segunda em poucas palavras.'] }],
     ['dia', 'e', 'Só texto', 'Data de evento', '20h', 'Nome do *evento*', 'Conte o que vai ter e como participar.'],
     ['dia', 'c', 'Só texto', 'Data de evento, claro', '19h', 'Anote na *agenda*', 'Diga o que acontece nesse dia.'],
     ['balao', 'e', 'Só texto', 'Conversa', 'Pergunta de sempre', 'A resposta é *sim*', '', { l: ['Oi! Vocês abrem hoje?', 'Abrimos sim. Vem!'] }],
     ['convite', 'e', 'Só texto', 'Convite', 'Você está convidado', 'Noite de *inauguração*', 'Confirme presença por mensagem.'],
-    ['estampa', 'e', 'Só texto', 'Estampa de ícones', '', 'Do nosso jeito', 'Uma linha para explicar.'],
-    ['pincelada', 'e', 'Só texto', 'Pincelada', 'Atenção', 'Hoje tem!', 'Conte o que é e até que horas vai.'],
+    ['finofrase', 'k', 'Só texto', 'Frase no papel', '', 'Do nosso jeito, com *tempo* e fogo.', '', { x: 1, a: 'Uma linha de apoio' }],
+    ['finodata', 'k', 'Só texto', 'Data no papel', 'Nome do *evento*', 'Título da *noite*', 'Às 00h. Reserve por mensagem.', { x: 1 }],
     // com foto
     ['fototopo', 'e', 'Com foto', 'Foto em cima', 'Novidade', 'Nome do *produto*', 'Uma linha que dê vontade.'],
     ['fototopo', 'c', 'Com foto', 'Foto em cima, claro', 'Recém-chegado', 'Olha o que *chegou*', 'Conte o detalhe que faz diferença.'],
@@ -61,8 +89,8 @@ var CAT = (function () {
     ['tresfotos', 'c', 'Com foto', 'Três destaques', 'Os mais pedidos', 'O *trio* da casa', ''],
     ['polaroid', 'e', 'Com foto', 'Polaroid', '', 'Guardado na *memória*', 'Marque quem estava com você.'],
     ['polaroid', 'm', 'Com foto', 'Polaroid na cor da marca', '', 'Obrigado pela visita', 'Mande a sua foto para a gente.'],
-    ['fotofaixa', 'e', 'Com foto', 'Faixa sobre a foto', '', 'É hoje!', 'Conte o horário e o lugar.'],
-    ['fotofaixa', 'c', 'Com foto', 'Faixa clara', '', 'Chegou!', 'Já disponível.'],
+    ['finofoto', 'e', 'Com foto', 'Título ao centro', 'Hoje', 'Nome do *evento*', 'Conte o horário e o lugar.'],
+    ['finotopo', 'e', 'Com foto', 'Título no alto', 'Novidade', 'Nome do *prato*', 'Uma linha sobre ele.'],
     ['quatro', 'e', 'Com foto', 'Quatro fotos', '', 'Quatro *motivos*', 'Arraste e veja'],
     ['quatro', 'c', 'Com foto', 'Quatro fotos, claro', '', 'Escolha o *seu*', 'Conte nos comentários'],
     ['arco', 'e', 'Com foto', 'Foto em arco', '', 'Um *cantinho* seu', 'Reserve com antecedência.'],
@@ -74,127 +102,131 @@ var CAT = (function () {
     ['antesdepois', 'e', 'Com foto', 'Antes e depois', '', 'Antes e *depois*', '', { l: ['Antes', 'Depois'] }],
     ['fotobloco', 'e', 'Com foto', 'Bloco sobre a foto', 'Agenda', 'Nome do *evento*', '00 de mês, às 20h. Reserve por mensagem.'],
     ['fotobloco', 'c', 'Com foto', 'Bloco claro', 'Dica', 'Aproveite *melhor*', 'Uma dica curta e útil.'],
-    ['preco', 'e', 'Com foto', 'Prato com preço', '', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1 }],
-    ['preco', 'c', 'Com foto', 'Preço, claro', '', 'Pedido da *semana*', 'Só até domingo.', { r: 1 }],
-    ['preco', 'm', 'Com foto', 'Combo', '', 'Combo para dois', 'Liste o que vem no combo.', { r: 1 }],
+    ['finojanela', 'e', 'Com foto', 'Prato em janela', 'Sugestão', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1 }],
+    ['finojanela', 'k', 'Com foto', 'Prato em janela, papel', 'Sugestão', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1, x: 1 }],
+    ['finoduo', 'e', 'Com foto', 'Prato e vinho', 'Harmonização', 'Prato e *vinho*', 'Nome do prato com nome do vinho', { r: 1 }],
     ['fotocardapio', 'e', 'Com foto', 'Cardápio com foto', '', 'Para *compartilhar*', '', { r: 1, c: 'Nome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00' }],
     ['fotocardapio', 'c', 'Com foto', 'Menu do almoço', '', 'Almoço de *hoje*', '', { r: 1, c: '# Entrada\nNome | R$ 00\n# Principal\nNome | acompanhamento | R$ 00\n# Sobremesa\nNome | R$ 00' }],
-    ['fotocanto', 'm', 'Com foto', 'Direto da brasa', 'Agora', 'Saindo da brasa', 'Corre que é na hora.', { r: 1 }]
+    ['finolado', 'e', 'Com foto', 'Corte em detalhe', 'O corte', 'Nome do *corte*', 'De onde vem, como é preparado e o que combina com ele.', { r: 1 }]
   ];
 
   var STORY = [
-    ['placa', 'e', 'Aberto e fechado', 'Placa: aberto', '', 'Aberto', 'Hoje das 00h às 00h', {}],
-    ['placa', 'c', 'Aberto e fechado', 'Placa: fechado', '', 'Fechado', 'Voltamos amanhã, às 00h', {}],
-    ['placa', 'p', 'Aberto e fechado', 'Placa: voltamos já', '', 'Já volto', 'Pausa rápida. Reabrimos às 00h', {}],
-    ['placa', 'm', 'Aberto e fechado', 'Placa: lotado', '', 'Lotado', 'Hoje a casa encheu. Obrigado!', {}],
-    ['manifesto', 'e', 'Aberto e fechado', 'Estamos abertos', 'Agora', 'Estamos *abertos*', 'Hoje até as 00h. {endereco}'],
-    ['manifesto', 'm', 'Aberto e fechado', 'Abrimos, na cor da marca', 'Bom dia', 'Pode vir, já *abrimos*', '{endereco}'],
-    ['gigante', 'e', 'Aberto e fechado', 'Aberto, gigante', 'Hoje', 'Aberto', 'Das 00h às 00h'],
-    ['gigante', 'c', 'Aberto e fechado', 'Fechado, gigante', 'Hoje', 'Fechado', 'A equipe também descansa. Amanhã tem mais.'],
-    ['icone', 'e', 'Aberto e fechado', 'Fogo aceso', '', 'O fogo já está *aceso*', 'Abrimos às 00h', { ic: 'fogo', r: 1 }],
-    ['icone', 'p', 'Aberto e fechado', 'Boa noite', '', 'Por hoje é *só*', 'Obrigado pela visita. Até amanhã.', { ic: 'lua' }],
-    ['horario', 'e', 'Aberto e fechado', 'Horários da semana', '', 'Horários', '', { l: ['Segunda | Fechado', 'Terça a quinta | 00h às 00h', 'Sexta e sábado | 00h às 00h', 'Domingo | 00h às 00h'] }],
-    ['horario', 'c', 'Aberto e fechado', 'Horário de feriado', '', 'Feriado', '', { ic: 'data', l: ['Véspera | 00h às 00h', 'Feriado | Fechado', 'Dia seguinte | Normal'] }],
-    ['fotocheia', 'e', 'Aberto e fechado', 'Aberto com foto', 'Aberto agora', 'Sua mesa está *esperando*', 'Hoje até as 00h'],
-    ['fotofaixa', 'e', 'Aberto e fechado', 'Aberto, faixa', '', 'Abrimos!', 'Hoje das 00h às 00h'],
-    ['fotofaixa', 'c', 'Aberto e fechado', 'Fechado, faixa', '', 'Fechados hoje', 'Voltamos amanhã, às 00h'],
-    ['dividido', 'e', 'Aberto e fechado', 'Fechado para evento', 'Aviso', 'Hoje fechados para *evento*', '', { c: 'Amanhã voltamos ao horário normal.', ic: 'gente' }],
-
-    ['centro', 'e', 'Avisos', 'Aviso simples', 'Aviso', 'Escreva o seu *aviso*', 'Uma linha para explicar.'],
-    ['centro', 'c', 'Avisos', 'Aviso claro', 'Importante', 'Mudança de *horário*', 'A partir de 00/00.'],
-    ['regua', 'e', 'Avisos', 'Aviso com texto', 'Recado', 'Leia com *calma*', '', { c: 'Escreva o recado em poucas linhas. Se for longo, divida em dois stories.' }],
-    ['dividido', 'c', 'Avisos', 'Novo endereço', 'Mudamos', 'Estamos em um lugar *novo*', '', { c: '{endereco}', ic: 'pino' }],
-    ['dividido', 'm', 'Avisos', 'Novo telefone', 'Anote', 'Novo número', '', { c: '{telefone}', ic: 'fone' }],
-    ['pincelada', 'e', 'Avisos', 'Atenção', 'Atenção', 'Só hoje!', 'Conte o que é e até que horas vai.'],
-    ['pincelada', 'c', 'Avisos', 'Últimas horas', 'Corre', 'Últimas horas', 'Termina hoje, às 00h.'],
-    ['cartaz', 'e', 'Avisos', 'Vaga de emprego', '', 'Estamos *contratando*', 'Escreva a vaga e como se candidatar.', { b: 'Mande seu currículo' }],
-    ['cartaz', 'c', 'Avisos', 'Cartaz claro', '', 'Vem *aí*', 'Anote na agenda: 00/00'],
-    ['icone', 'c', 'Avisos', 'Sem telefone', '', 'Estamos sem *telefone*', 'Fale com a gente por mensagem aqui.', { ic: 'fone' }],
-    ['lista', 'e', 'Avisos', 'Como chegar', 'Como chegar', 'É *fácil*', '', { l: ['Primeira referência', 'Segunda referência', 'Onde estacionar'] }],
-    ['selo', 'e', 'Avisos', 'Selo de novidade', 'Anote', 'Chegou *novidade*', 'Conte em uma linha.'],
-    ['faixa', 'e', 'Avisos', 'Faixa de aviso', 'Atenção', 'Hoje *encerramos* mais cedo', 'Último pedido às 00h.'],
-    ['faixa', 'c', 'Avisos', 'Faixa clara', 'Novidade', 'Agora tem *entrega*', 'Peça por mensagem.'],
-
-    ['fototopo', 'e', 'Produtos e pratos', 'Produto do dia', 'Hoje', 'Nome do *produto*', 'O que ele tem de especial.'],
-    ['fototopo', 'c', 'Produtos e pratos', 'Produto, claro', 'Novo', 'Acabou de *chegar*', 'Uma linha que dê vontade.'],
-    ['fotocheia', 'm', 'Produtos e pratos', 'Foto com degradê da marca', 'Feito agora', 'Saiu *quentinho*', 'Vem buscar o seu.'],
-    ['fotomoldura', 'e', 'Produtos e pratos', 'Foto com moldura', '', 'O favorito da *casa*', 'Conte por que todo mundo pede.'],
-    ['fotomoldura', 'm', 'Produtos e pratos', 'Moldura na cor da marca', '', 'Você já provou?', 'Responda este story.'],
-    ['preco', 'e', 'Produtos e pratos', 'Com preço', '', 'Nome do *item*', 'O que vem nele.'],
-    ['preco', 'c', 'Produtos e pratos', 'Preço, claro', '', 'Oferta de *hoje*', 'Enquanto durar.'],
-    ['fotocardapio', 'e', 'Produtos e pratos', 'Prato do dia', '', 'Pratos do *dia*', '', { r: 1, c: 'Nome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00' }],
-    ['fotocardapio', 'c', 'Produtos e pratos', 'Lista de drinks', '', '*Drinks* da casa', '', { r: 1, c: 'Nome do drink | ingredientes | R$ 00\nNome do drink | ingredientes | R$ 00\nNome do drink | ingredientes | R$ 00\nNome do drink | ingredientes | R$ 00' }],
-    ['fotocardapio', 'p', 'Produtos e pratos', 'Almoço executivo', '', 'Almoço *executivo*', '', { r: 1, c: '# Entrada\nNome\n# Principal\nNome | acompanhamento | R$ 00\n# Sobremesa\nNome' }],
-    ['fotocirculo', 'e', 'Produtos e pratos', 'Item redondo', '', 'Escolha do *chef*', 'Uma linha sobre o preparo.', { r: 1 }],
-    ['arco', 'e', 'Produtos e pratos', 'Foto em arco', '', 'Para dividir a *mesa*', 'Serve duas pessoas.', { r: 1 }],
-    ['quatro', 'e', 'Produtos e pratos', 'Quatro opções', '', 'Os mais *pedidos*', 'Qual é o seu?'],
-    ['duasfotos', 'e', 'Produtos e pratos', 'Entrada e principal', '', 'Comece por *aqui*', 'E termine assim.'],
-    ['fotocanto', 'e', 'Produtos e pratos', 'Título grande e foto', 'Hoje', 'Direto da *brasa*', 'Até acabar.', { r: 1 }],
-    ['tresfotos', 'e', 'Produtos e pratos', 'Três fotos', 'Hoje tem', 'Um *trio* para escolher', ''],
-
-    ['convite', 'e', 'Reservas', 'Reserve sua mesa', 'Reservas', 'Sua mesa, sem *espera*', 'Chame por mensagem e escolha o horário.', { a: 'Reserve para hoje' }],
-    ['convite', 'c', 'Reservas', 'Jantar a dois', 'Reservas', 'Jantar a *dois*', 'Conte para a gente se for uma data especial.', { a: '00 de mês', ic: 'coracao' }],
-    ['lista', 'c', 'Reservas', 'Como reservar', 'Reservas', 'Em três *passos*', '', { l: ['Escolha dia e horário', 'Envie o pedido', 'Receba a confirmação'] }],
-    ['lista', 'm', 'Reservas', 'Regras da reserva', 'Combinado', 'Antes de vir', '', { l: ['Tolerância de 00 minutos', 'Avise se mudar o número de pessoas', 'Cancelou? Conte para a gente'] }],
-    ['fotobloco', 'e', 'Reservas', 'Reserva com foto', 'Reservas', 'Guarde o seu *lugar*', 'Mande uma mensagem com dia, hora e pessoas.'],
-    ['fotobloco', 'c', 'Reservas', 'Últimas mesas', 'Hoje', 'Últimas *mesas*', 'Ainda dá tempo de reservar.'],
-    ['figurinha', 'e', 'Reservas', 'Reserva com link', '', 'Reserve pelo *link*', 'Ponha a figurinha de link no quadro.', { ic: 'data' }],
-    ['balao', 'e', 'Reservas', 'Conversa de reserva', 'Reservas', 'Simples *assim*', '', { l: ['Oi! Tem mesa para hoje?', 'Tem sim! Para quantas pessoas?', 'Quatro, às 20h', 'Fechado. Até logo!'] }],
-    ['selo', 'm', 'Reservas', 'Grupos', 'Mais de 10 pessoas?', 'Reserve para *grupos*', 'A gente monta com você.'],
-    ['fotolado', 'e', 'Reservas', 'O ambiente', 'Reservas', 'Um canto para *vocês*', '', { c: 'Conte como é o espaço e para quantas pessoas.' }],
-
-    ['enquete', 'e', 'Interação', 'Enquete: sim ou não', 'Responde aí', 'Você *viria* hoje?', 'Toque para votar'],
-    ['enquete', 'c', 'Interação', 'Enquete: este ou aquele', 'Qual é o seu?', 'Este ou *aquele*?', 'Toque para votar', { l: ['Este', 'Aquele'] }],
-    ['enquete', 'm', 'Interação', 'Enquete: ponto da carne', 'Ponto da carne', 'Como você pede?', 'Toque para votar', { l: ['Ao ponto', 'Bem passada'], r: 1 }],
-    ['enquete', 'p', 'Interação', 'Enquete: doce ou salgado', 'Responde aí', 'Doce ou *salgado*?', 'Toque para votar', { l: ['Doce', 'Salgado'] }],
-    ['figurinha', 'c', 'Interação', 'Caixa de perguntas', '', 'Pergunte *qualquer* coisa', 'Ponha a caixa de perguntas no quadro.'],
-    ['figurinha', 'm', 'Interação', 'Quiz', '', 'Você acerta esta?', 'Ponha a figurinha de teste no quadro.', { ic: 'estrela' }],
-    ['figurinha', 'p', 'Interação', 'Música do dia', '', 'O som de *hoje*', 'Ponha a figurinha de música no quadro.', { ic: 'musica' }],
-    ['pergunta', 'e', 'Interação', 'Pergunta de sempre', '', 'Aceita vale-refeição?', '', { c: 'Escreva a resposta aqui.', r: 1 }],
-    ['pergunta', 'c', 'Interação', 'Mito ou verdade', '', 'Mito ou verdade?', '', { c: 'Escreva a afirmação. A resposta vem no próximo.' }],
-    ['colunas', 'e', 'Interação', 'Time um ou dois', '', 'De que *time* você é?', '', { l: ['Time 1 | Descreva o primeiro.', 'Time 2 | Descreva o segundo.'] }],
-    ['numero', 'e', 'Interação', 'Curiosidade', '', 'horas de preparo', 'Conte a curiosidade por trás do número.', { n: '00' }],
-    ['regua', 'c', 'Interação', 'Você sabia?', 'Você sabia?', 'Quase ninguém *sabe* disso', '', { c: 'Conte uma curiosidade do seu trabalho.' }],
-    ['estampa', 'e', 'Interação', 'Marque alguém', '', 'Marque quem viria com você', 'A gente reposta.'],
-    ['balao', 'c', 'Interação', 'Conversa engraçada', 'Acontece', 'Quem *nunca*?', '', { l: ['Vamos dividir?', 'Vamos! Um para mim, outro para mim.'] }],
-
-    ['cupom', 'e', 'Promoções e eventos', 'Cupom', 'Só no story', 'Mostre e *ganhe*', 'Um por pessoa. Válido no local.'],
-    ['cupom', 'c', 'Promoções e eventos', 'Brinde de aniversário', 'Aniversário', 'O presente é *nosso*', 'Traga um documento com foto.', { n: 'Brinde', a: 'No mês do aniversário' }],
-    ['cupom', 'm', 'Promoções e eventos', 'Dois por um', 'Hoje', 'Traga companhia', 'Escreva a regra aqui.', { n: '2 por 1' }],
-    ['dia', 'e', 'Promoções e eventos', 'Data do evento', '20h', 'Nome do *evento*', 'Conte o que vai ter.'],
-    ['dia', 'c', 'Promoções e eventos', 'Data, claro', '19h', 'Música ao *vivo*', 'Nome da atração.'],
-    ['contagem', 'e', 'Promoções e eventos', 'Faltam 3 dias', 'Faltam', 'dias para o *grande* dia', 'Prepare a agenda.'],
-    ['contagem', 'c', 'Promoções e eventos', 'Falta 1 dia', 'Falta', 'dia. É *amanhã*!', 'Últimas vagas.', { n: '1' }],
-    ['contagem', 'm', 'Promoções e eventos', 'É hoje', 'Chegou', 'É hoje!', 'A partir das 00h.', { n: '0' }],
-    ['fotobloco', 'm', 'Promoções e eventos', 'Evento com foto', 'Agenda', 'Nome do evento', '00 de mês, às 20h.'],
-    ['fotocheia', 'c', 'Promoções e eventos', 'Evento, degradê claro', 'Neste sábado', 'Uma noite para *lembrar*', 'Garanta o seu lugar.'],
-    ['manifesto', 'c', 'Promoções e eventos', 'Esquenta', 'Atenção', 'Vem coisa *boa* por aí', 'Mais detalhes amanhã.'],
-    ['estampa', 'c', 'Promoções e eventos', 'Festa', '', 'Hoje é festa', 'Venha comemorar com a gente.'],
-    ['gigante', 'm', 'Promoções e eventos', 'Happy hour', 'Das 00h às 00h', 'Happy hour', 'Escreva o que entra na promoção.'],
-    ['arco', 'm', 'Promoções e eventos', 'Convite com foto', '', 'Você vem?', '00 de mês, às 20h'],
-
-    ['filme', 'e', 'Bastidores e equipe', 'Bastidores', 'Bastidores', 'Antes de *abrir*', 'O que ninguém vê.'],
-    ['polaroid', 'e', 'Bastidores e equipe', 'Foto da equipe', '', 'Essa *turma*', 'Quem faz acontecer.'],
-    ['polaroid', 'c', 'Bastidores e equipe', 'Visita do dia', '', 'Olha quem *veio*', 'Obrigado pela visita!'],
-    ['fotocirculo', 'c', 'Bastidores e equipe', 'Conheça a pessoa', '', 'Prazer, *nome*', 'O que faz e do que mais gosta.'],
-    ['fotocitacao', 'e', 'Bastidores e equipe', 'Depoimento com foto', '', 'Escreva aqui o que o cliente falou.', '', { a: 'Primeiro nome' }],
-    ['citacao', 'e', 'Bastidores e equipe', 'Depoimento', '', 'Escreva aqui o que o cliente falou.', '', { a: 'Primeiro nome' }],
-    ['citacao', 'm', 'Bastidores e equipe', 'Avaliação', '', 'Cole aqui uma avaliação.', '', { a: 'Avaliação no Google' }],
-    ['antesdepois', 'e', 'Bastidores e equipe', 'Antes e depois', '', 'Do *cru* ao pronto', '', { l: ['Antes', 'Depois'] }],
-
-    ['icone', 'm', 'Datas', 'Obrigado', '', 'Obrigado!', 'Vocês fizeram o nosso dia.', { ic: 'coracao' }],
-    ['lateral', 'e', 'Datas', 'Feliz Natal', 'Natal', 'Um Natal com mesa *cheia*', 'São os votos de toda a equipe.'],
-    ['lateral', 'c', 'Datas', 'Ano novo', 'Ano novo', 'Que venha um ano *bom*', 'Obrigado por estar com a gente.'],
-    ['lateral', 'p', 'Datas', 'Dia das Mães', 'Mães', 'O dia é *dela*', 'Reserve a mesa com antecedência.'],
-    ['centro', 'm', 'Datas', 'Dia dos Pais', 'Dia dos Pais', 'Para o melhor pai', 'Traga o seu.'],
-    ['centro', 'p', 'Datas', 'Dia dos Namorados', '12 de junho', 'Só vocês *dois*', 'Mesas limitadas.'],
-    ['cartaz', 'm', 'Datas', 'Aniversário da casa', '', 'Hoje é o nosso dia', 'Obrigado por cada visita.'],
-    ['dia', 'm', 'Datas', 'Salve a data', 'Anote', 'Data especial', 'Conte o que vai acontecer.']
+    ['recado', 'e', 'Papel e brasa', 'Recado sobre a foto', '', 'Não deixe para a última hora', 'Reserve pelo link da bio'],
+    ['chave', 'e', 'Papel e brasa', 'Foto rasgada e símbolo', '', 'Sol&\nFamília&\nAmigos&\nCarne', ''],
+    ['papel', 'k', 'Papel e brasa', 'Capa de menu', 'Data especial', 'Menu de *festa*', 'Reserve por mensagem'],
+    ['lockup', 'e', 'Papel e brasa', 'Foto com assinatura', 'Almoço', 'Executivo', 'Ter a sex  |  00h às 00h'],
+    ['nomeprato', 'e', 'Papel e brasa', 'Nome na etiqueta', '', 'Nome do produto', 'O que ele tem, em uma linha.'],
+    ['encontro', 'e', 'Papel e brasa', 'Encontro de duas pessoas', '00 de mês', 'Noite a *quatro mãos*', 'Nome de um  +  Nome do outro'],
+    ['simbologigante', 'e', 'Papel e brasa', 'Aberto, símbolo gigante', 'Hoje', 'Estamos *abertos*', 'Das 00h às 00h'],
+    ['simbologigante', 'k', 'Papel e brasa', 'Fechado, símbolo gigante', 'Hoje', 'Estamos *fechados*', 'Voltamos amanhã, às 00h'],
+    ['fotorasgo', 'e', 'Papel e brasa', 'Foto rasgada em cima', 'Hoje', 'Nome do *produto*', 'Uma linha que dê vontade.'],
+    ['cardapiopapel', 'k', 'Papel e brasa', 'Menu no papel', 'R$ 00 por pessoa', 'Menu da *noite*', '', { r: 1, c: '# Entrada\nNome do prato | o que vem nele\n# Principal\nNome do prato | o que vem nele\nNome do prato | o que vem nele\n# Sobremesa\nNome do doce | o que vem nele' }],
+    ['precofoto', 'e', 'Foto e letra', 'Prato, descrição e preço', '', 'Nome do prato', 'O que vem nele, em uma linha.', { n: '00' }],
+    ['marcatexto', 'e', 'Foto e letra', 'Nome marcado sobre a foto', '', 'Nome do prato', 'Do jeito da casa'],
+    ['eventopreco', 'e', 'Foto e letra', 'Evento com preço', '', 'Noite aberta', 'Com *música* ao vivo *00/00*', { n: 'R$ 00' }],
+    ['duvidacapa', 'e', 'Foto e letra', 'Frase leve com negrito', '', '5 principais *dúvidas* sobre a *casa*', ''],
+    ['cena', 'e', 'Foto e letra', 'Duas frases na foto', 'Data ou *tema*', '', '', { l: ['Não deixe para amanhã', 'o que dá para viver hoje'] }],
+    ['anotado', 'e', 'Foto e letra', 'Foto com anotações', 'Dia *especial*', '', '', { b: '00.00', l: ['Primeira nota', 'Segunda nota', 'Terceira nota', 'Quarta nota'] }],
+    ['trio', 'e', 'Foto e letra', 'Três pratos redondos', 'O que pedir na sua', 'Primeira vez', '', { l: ['Entrada', 'Principal', 'Sobremesa'] }],
+    ['experiencia', 'e', 'Foto e letra', 'A experiência, em tópicos', 'Nome do *evento* | 00.00', 'A experiência', '', { l: ['Jantar a 4 mãos', '00 etapas', 'Harmonização guiada', 'Cozinha na brasa'] }],
+    ['convidado', 'e', 'Foto e letra', 'Apresentar uma pessoa', 'Nome do *evento* | 00.00', 'Nome do *convidado*', 'Conte quem é, o que faz e o que traz para a noite, em quatro ou cinco linhas.'],
+    ['blocobaixo', 'm', 'Foto e letra', 'Foto rasgada e bloco de cor', '', '*Nesta data,* venha ter uma experiência de verdade.', '{arroba}'],
+    ['itens', 'k', 'Foto e letra', 'Menu em linhas', 'Nome da *data* | 0000', 'Pista fria', '*Em formato de ilha,* à vontade a noite toda', { n: 'Livre', b: 'Menu *02/07*', l: ['Primeiro item', 'Segundo item', 'Terceiro item', 'Quarto item', 'Quinto item', 'Sexto item', 'Sétimo item', 'Oitavo item'] }],
+    ['cardapiorustico', 'e', 'Foto e letra', 'Cardápio escuro com preços', 'Executivo | *Ter a sex* | 00h às 00h', 'Da brasa', '', { r: 1, c: 'Nome do prato. | O que vem nele, em uma ou duas linhas. | 00\nNome do prato. | O que vem nele, em uma ou duas linhas. | 00\nNome do prato. | O que vem nele, em uma ou duas linhas. | 00\nNome do prato. | O que vem nele, em uma ou duas linhas. | 00' }],
+    ['finofoto', 'e', 'Aberto e fechado', 'Aberto, sobre a foto', 'Hoje', 'Estamos *abertos*', 'Das 00h às 00h'],
+    ['finovazio', 'e', 'Aberto e fechado', 'Aberto, discreto', 'Hoje', 'Boa *noite*', 'A casa abre às 00h.'],
+    ['finovazio', 'k', 'Aberto e fechado', 'Fechado, papel', 'Hoje', 'Estamos *fechados*', 'Voltamos amanhã, às 00h.', { x: 1 }],
+    ['finovazio', 'e', 'Aberto e fechado', 'Casa cheia', 'Hoje', 'Casa *cheia*', 'Obrigado a quem veio. Reserve para os próximos dias.', { f: 1 }],
+    ['finojanela', 'e', 'Aberto e fechado', 'Portas abertas', 'Das 00h às 00h', 'A mesa está *posta*', '{endereco}'],
+    ['finolista', 'e', 'Aberto e fechado', 'Horários da semana', 'Funcionamento', 'Horários', '', { l: ['Segunda | Fechado', 'Terça a quinta | 00h às 00h', 'Sexta e sábado | 00h às 00h', 'Domingo | 00h às 00h'] }],
+    ['finolista', 'k', 'Aberto e fechado', 'Horários do feriado', 'Nome do *feriado*', 'No feriado', '', { x: 1, l: ['Véspera | 00h às 00h', 'Feriado | Fechado', 'Dia seguinte | Normal'] }],
+    ['finotopo', 'e', 'Aberto e fechado', 'Fogo aceso', 'Hoje', 'O fogo já está *aceso*', 'Abrimos às 00h.', { r: 1 }],
+    ['finovazio', 'e', 'Aberto e fechado', 'Fechado para evento', 'Hoje', 'Evento *privado*', 'Amanhã voltamos ao horário normal.'],
+    ['finoduo', 'e', 'Aberto e fechado', 'Almoço e jantar', 'Hoje', 'Almoço e *jantar*', 'Das 00h às 00h  |  das 00h às 00h'],
+    ['finovazio', 'e', 'Avisos', 'Aviso', 'Aviso', 'Escreva o seu *aviso*', 'Uma linha para explicar.'],
+    ['finovazio', 'k', 'Avisos', 'Aviso no papel', 'Importante', 'Mudança de *horário*', 'A partir de 00 de mês.', { x: 1 }],
+    ['finofrase', 'e', 'Avisos', 'Recado em texto', '', 'Escreva aqui um recado curto, com *uma parte* em negrito.', '', { a: 'Um recado da casa' }],
+    ['finolado', 'e', 'Avisos', 'Novo endereço', 'Mudamos', 'Novo *endereço*', '{endereco}'],
+    ['finolista', 'e', 'Avisos', 'Como chegar', 'Como chegar', 'Venha *até nós*', '', { l: ['Primeira referência', 'Segunda referência', 'Onde estacionar'] }],
+    ['finofoto', 'e', 'Avisos', 'Novidade', 'Novidade', 'Algo *novo* na casa', 'Conte em uma linha.'],
+    ['finovazio', 'e', 'Avisos', 'Vaga na equipe', 'Equipe', 'Venha trabalhar *conosco*', 'Envie o seu currículo por mensagem.', { f: 1 }],
+    ['finoconvite', 'k', 'Avisos', 'Comunicado', 'Comunicado', 'Título do *comunicado*', 'Explique em uma ou duas linhas.', { x: 1, a: 'A partir de 00 de mês' }],
+    ['finofoto', 'e', 'Pratos e bebidas', 'Prato do dia', 'Prato do dia', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1 }],
+    ['finotopo', 'e', 'Pratos e bebidas', 'Prato, texto no alto', 'Da brasa', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1 }],
+    ['finojanela', 'e', 'Pratos e bebidas', 'Prato em janela', 'Sugestão', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1 }],
+    ['finojanela', 'k', 'Pratos e bebidas', 'Prato em janela, papel', 'Sugestão', 'Nome do *prato*', 'O que vem nele, em uma linha.', { r: 1, x: 1 }],
+    ['finolado', 'e', 'Pratos e bebidas', 'Prato ao lado', 'Em detalhe', 'Nome do *prato*', 'Conte a origem do corte, o ponto e o tempo de fogo.', { r: 1 }],
+    ['finolado', 'k', 'Pratos e bebidas', 'Corte em detalhe', 'O corte', 'Nome do *corte*', 'De onde vem, como é preparado e o que combina com ele.', { r: 1 }],
+    ['finoduo', 'e', 'Pratos e bebidas', 'Entrada e principal', 'Para começar e seguir', 'Dois *tempos*', 'Nome da entrada e nome do principal', { r: 1 }],
+    ['finoduo', 'k', 'Pratos e bebidas', 'Prato e vinho', 'Harmonização', 'Prato e *vinho*', 'Nome do prato com nome do vinho', { r: 1 }],
+    ['finolista', 'e', 'Pratos e bebidas', 'Carta de vinhos', 'Carta', 'Vinhos', '', { r: 1, l: ['Nome do vinho | 00', 'Nome do vinho | 00', 'Nome do vinho | 00', 'Nome do vinho | 00', 'Nome do vinho | 00'] }],
+    ['finolista', 'k', 'Pratos e bebidas', 'Carta de drinks', 'Carta', 'Drinks', '', { r: 1, x: 1, l: ['Nome do drink | 00', 'Nome do drink | 00', 'Nome do drink | 00', 'Nome do drink | 00'] }],
+    ['finolista', 'e', 'Pratos e bebidas', 'Sobremesas, com foto', 'Para fechar', 'Sobremesas', '', { r: 1, f: 1, l: ['Nome do doce | 00', 'Nome do doce | 00', 'Nome do doce | 00'] }],
+    ['cardapiopapel', 'e', 'Pratos e bebidas', 'Menu do almoço', 'Ter a sex', 'Almoço *executivo*', '', { r: 1, c: '# Entrada\nNome do prato | o que vem nele\n# Principal\nNome do prato | o que vem nele\n# Sobremesa\nNome do doce | o que vem nele' }],
+    ['cardapiorustico', 'k', 'Pratos e bebidas', 'Menu com preços, papel', '00h às 00h', 'Menu da *casa*', '', { r: 1, c: 'Nome do prato | O que vem nele, em uma linha. | 00\nNome do prato | O que vem nele, em uma linha. | 00\nNome do prato | O que vem nele, em uma linha. | 00' }],
+    ['finofrase', 'e', 'Pratos e bebidas', 'O modo de fazer', '', 'Horas de fogo baixo, *sal* e paciência.', '', { r: 1, f: 1, a: 'Nome do prato' }],
+    ['finovazio', 'e', 'Pratos e bebidas', 'Escolha do chef', 'Escolha do chef', 'Nome do *prato*', 'Hoje, enquanto houver.', { r: 1, f: 1 }],
+    ['finofoto', 'e', 'Reservas', 'Reserve sua mesa', 'Reservas', 'A sua *mesa*', 'Reserve pelo link da bio.'],
+    ['finojanela', 'e', 'Reservas', 'O salão', 'Reservas', 'Um lugar para *vocês*', 'Reserve pelo link da bio.'],
+    ['finovazio', 'k', 'Reservas', 'Reserva, papel', 'Reservas', 'Guarde o seu *lugar*', 'Escreva com dia, hora e número de pessoas.', { x: 1 }],
+    ['finovazio', 'e', 'Reservas', 'Últimas mesas', 'Hoje', 'Poucas *mesas*', 'Ainda é possível reservar.', { f: 1 }],
+    ['finoconvite', 'e', 'Reservas', 'Jantar a dois', 'Reservas', 'Jantar a *dois*', 'Conte se for uma data especial.'],
+    ['finolado', 'e', 'Reservas', 'Grupos', 'Grupos', 'Mesa para *muitos*', 'Acima de 00 pessoas, montamos o menu com você.'],
+    ['finolista', 'e', 'Reservas', 'Como reservar', 'Reservas', 'Como *reservar*', '', { l: ['Escolha o dia e o horário', 'Envie uma mensagem', 'Receba a confirmação'] }],
+    ['finolista', 'k', 'Reservas', 'Antes de vir', 'Reservas', 'Antes de *vir*', '', { x: 1, l: ['Tolerância | 00 min', 'Grupos | até 00', 'Crianças | bem-vindas'] }],
+    ['finofigura', 'e', 'Reservas', 'Reserva, espaço para o link', 'Reservas', 'Reserve a sua *mesa*', '', { f: 1 }],
+    ['finofigura', 'e', 'Interação', 'Espaço para enquete', 'Queremos saber', 'Escreva a *pergunta*', ''],
+    ['finofigura', 'k', 'Interação', 'Espaço para enquete, papel', 'Queremos saber', 'Escreva a *pergunta*', '', { x: 1 }],
+    ['finofigura', 'e', 'Interação', 'Enquete sobre a foto', 'O ponto da carne', 'Como você *prefere?*', '', { r: 1, f: 1 }],
+    ['finofigura', 'e', 'Interação', 'Caixa de perguntas', 'Pergunte à casa', 'O que você quer *saber?*', 'Respondemos por aqui.', { f: 1 }],
+    ['finofigura', 'e', 'Interação', 'Música do dia', 'No salão', 'O som de *hoje*', ''],
+    ['finofigura', 'k', 'Interação', 'Teste', 'Você sabia?', 'Qual é a *resposta?*', '', { x: 1 }],
+    ['finodupla', 'e', 'Interação', 'Este ou aquele', 'Qual você escolhe?', '', '', { l: ['Este', 'Aquele'] }],
+    ['finofrase', 'e', 'Interação', 'Curiosidade', '', 'Quase ninguém *sabe* disso: conte aqui um detalhe da casa.', '', { a: 'Você sabia?' }],
+    ['duvida', 'e', 'Interação', 'Pergunta e resposta', '', 'Escreva a *pergunta*', 'Responda em duas ou três linhas.'],
+    ['finodata', 'e', 'Eventos', 'Salve a data', 'Nome do *evento*', 'Título da *noite*', 'Às 00h. Reservas pelo link da bio.'],
+    ['finodata', 'e', 'Eventos', 'Data sobre a foto', 'Nome do *evento*', 'Título da *noite*', 'Às 00h. Reservas pelo link da bio.', { f: 1 }],
+    ['finodata', 'k', 'Eventos', 'Data no papel', 'Nome do *evento*', 'Título da *noite*', 'Às 00h. Reservas pelo link da bio.', { x: 1 }],
+    ['finoconvite', 'k', 'Eventos', 'Convite', 'Você está convidado', 'Noite *especial*', 'Confirme a presença por mensagem.', { x: 1 }],
+    ['finoconvite', 'e', 'Eventos', 'Convite escuro', 'Você está convidado', 'Noite *especial*', 'Confirme a presença por mensagem.'],
+    ['finofoto', 'e', 'Eventos', 'Evento com foto', '00 de mês | 00h', 'Nome do *evento*', 'Uma linha sobre a noite.'],
+    ['finotopo', 'e', 'Eventos', 'Música ao vivo', '00 de mês | 00h', 'Música ao *vivo*', 'Nome de quem toca.'],
+    ['finolado', 'e', 'Eventos', 'Quem vem', 'Quem vem', 'Nome do *convidado*', 'Conte quem é, em duas ou três linhas.'],
+    ['finodata', 'e', 'Eventos', 'Faltam dias', 'Faltam', 'Nome do *evento*', 'Prepare a agenda.', { n: '3', a: 'dias' }],
+    ['finovazio', 'e', 'Eventos', 'É hoje', '00h', 'É *hoje*', 'Nome do evento.', { f: 1 }],
+    ['finolista', 'e', 'Eventos', 'Programação', '00 de mês', 'Programação', '', { l: ['Chegada | 00h', 'Jantar | 00h', 'Música | 00h', 'Encerramento | 00h'] }],
+    ['finojanela', 'e', 'Eventos', 'Como foi', 'Ontem', 'Como *foi*', 'Obrigado a quem esteve com a gente.'],
+    ['finofoto', 'e', 'Casa e equipe', 'Bastidores', 'Bastidores', 'Antes de *abrir*', 'O preparo de cada dia.'],
+    ['finolado', 'e', 'Casa e equipe', 'Quem faz', 'Quem faz', 'Nome da *pessoa*', 'O que faz, há quanto tempo e do que mais gosta.'],
+    ['finolado', 'k', 'Casa e equipe', 'Quem faz, papel', 'Quem faz', 'Nome da *pessoa*', 'O que faz, há quanto tempo e do que mais gosta.'],
+    ['finoduo', 'e', 'Casa e equipe', 'Dois momentos', 'Na cozinha', 'Do cru ao *pronto*', 'Duas fotos do mesmo preparo.', { r: 1 }],
+    ['finodupla', 'e', 'Casa e equipe', 'Antes e depois', '', '', '', { l: ['Antes', 'Depois'] }],
+    ['finofrase', 'e', 'Casa e equipe', 'Depoimento', '', 'Escreva aqui o que a pessoa *falou* sobre a casa.', '', { a: 'Primeiro nome' }],
+    ['finofrase', 'k', 'Casa e equipe', 'Depoimento no papel', '', 'Escreva aqui o que a pessoa *falou* sobre a casa.', '', { x: 1, a: 'Primeiro nome' }],
+    ['finofrase', 'e', 'Casa e equipe', 'Depoimento sobre a foto', '', 'Escreva aqui o que a pessoa *falou* sobre a casa.', '', { f: 1, a: 'Primeiro nome' }],
+    ['finojanela', 'k', 'Casa e equipe', 'O detalhe', 'De perto', 'O *detalhe*', 'Conte o que aparece na foto.', { x: 1 }],
+    ['finotopo', 'e', 'Casa e equipe', 'O espaço', 'O espaço', 'Um canto da *casa*', 'Conte por que ele é especial.'],
+    ['finovazio', 'e', 'Datas', 'Obrigado', '', 'Obrigado', 'Por cada mesa, por cada volta.', { f: 1 }],
+    ['finovazio', 'k', 'Datas', 'Natal', 'Natal', 'Um Natal de mesa *cheia*', 'São os votos de toda a equipe.', { x: 1 }],
+    ['finovazio', 'e', 'Datas', 'Ano novo', 'Ano novo', 'Um ano *bom*', 'Obrigado por estar com a gente.'],
+    ['finofoto', 'e', 'Datas', 'Dia das Mães', 'Dia das Mães', 'O dia é *dela*', 'Reserve com antecedência.'],
+    ['finolado', 'e', 'Datas', 'Dia dos Pais', 'Dia dos Pais', 'À mesa com *ele*', 'Reserve com antecedência.'],
+    ['finoconvite', 'e', 'Datas', 'Dia dos Namorados', '12 de junho', 'Só vocês *dois*', 'Reserve pelo link da bio.', { a: 'A partir das 00h' }],
+    ['finofoto', 'e', 'Datas', 'Aniversário da casa', 'Aniversário', '00 anos de *casa*', 'Obrigado a quem fez parte.'],
+    ['finojanela', 'e', 'Datas', 'Aniversário de alguém', 'Hoje', 'Parabéns, *nome*', 'Uma linha com carinho.']
   ];
 
   // carrossel: capa, meio e fim. Cada página: [desenho, esquema, textos]
   function p(d, e, o, t, s, x) { var r = { o: o, t: t, s: s }, k; for (k in x || {}) r[k] = x[k]; return [d, e, r]; }
   var CARR = [
+    ['Almoço com preços', [p('lockup', 'e', 'Almoço', 'Executivo', 'Ter a sex  |  00h às 00h'), p('cardapiorustico', 'e', 'Executivo | *Ter a sex* | 00h às 00h', 'Para o dia a dia', '', { c: 'Nome do prato. | O que vem nele, em uma linha. | 00\nNome do prato. | O que vem nele, em uma linha. | 00\nNome do prato. | O que vem nele, em uma linha. | 00\nNome do prato. | O que vem nele, em uma linha. | 00' }), p('precofoto', 'e', '', 'Nome do prato', 'O que vem nele, em uma linha.', { n: '00' }), p('cardapiorustico', 'e', 'Executivo | *Ter a sex* | 00h às 00h', 'Da *brasa*', '', { c: 'Nome do prato. | O que vem nele, em uma linha. | 00\nNome do prato. | O que vem nele, em uma linha. | 00\nNome do prato. | O que vem nele, em uma linha. | 00\nNome do prato. | O que vem nele, em uma linha. | 00' }), p('precofoto', 'e', '', 'Nome do prato', 'O que vem nele, em uma linha.', { n: '00' })], 1],
+    ['Dúvidas da casa', [p('duvidacapa', 'e', '', '5 principais *dúvidas* sobre a *casa*', ''), p('duvida', 'm', '', 'Tem opção *sem carne?*', 'Responda aqui.'), p('duvidaesq', 'm', '', 'Como funciona o *acesso?*', 'Responda aqui.'), p('duvida', 'm', '', 'Precisa *reservar?*', 'Responda aqui.'), p('duvidaesq', 'm', '', 'Aceita *animais?*', 'Responda aqui.'), p('duvida', 'm', '', 'Tem espaço para *grupos?*', 'Responda aqui.')]],
+    ['Jantar com convidado', [p('encontro', 'e', '00 de mês | 00h', 'Jantar *especial*', 'Nome de um  +  Nome do outro'), p('convidado', 'e', 'Nome do *evento* | 00.00', 'Nome do *convidado*', 'Conte quem é, em quatro ou cinco linhas.'), p('experiencia', 'e', 'Nome do *evento* | 00.00', 'A experiência', '', { l: ['Jantar a 4 mãos', '00 etapas', 'Harmonização guiada', 'Cozinha na brasa'] }), p('cardapiorustico', 'e', 'Menu *harmonizado*', 'O menu', '', { c: '# Entradas\nNome do prato | o que vem nele\nNome do prato | o que vem nele\n# Principais\nNome do prato | o que vem nele\n# Sobremesa\nNome do doce | o que vem nele' }), p('recado', 'e', '', 'Poucos lugares', 'Reserve pelo link da bio')], 1],
+    ['Menu em linhas', [p('papel', 'k', 'Data especial', 'Menu de *festa*', 'Arraste para ver o menu'), p('itens', 'k', 'Nome da *data* | 0000', 'Pista fria', '*Uma linha* de apoio', { b: 'Menu *02/05*', l: ['Primeiro item', 'Segundo item', 'Terceiro item', 'Quarto item', 'Quinto item', 'Sexto item'] }), p('itens', 'k', 'Nome da *data* | 0000', 'Pista quente', '*Uma linha* de apoio', { b: 'Menu *03/05*', l: ['Primeiro item', 'Segundo item', 'Terceiro item', 'Quarto item', 'Quinto item', 'Sexto item'] }), p('itens', 'k', 'Nome da *data* | 0000', 'Doces', '*Uma linha* de apoio', { b: 'Menu *04/05*', l: ['Primeiro item', 'Segundo item', 'Terceiro item', 'Quarto item', 'Quinto item', 'Sexto item'] }), p('recado', 'e', '', 'Garanta a sua mesa', 'Reserve pelo link da bio')], 1],
+    ['Primeira vez aqui', [p('trio', 'e', 'O que pedir na sua', 'Primeira vez', ''), p('marcatexto', 'e', '', 'A entrada', 'Nome do prato'), p('marcatexto', 'e', '', 'O principal', 'Nome do prato'), p('marcatexto', 'e', '', 'A sobremesa', 'Nome do doce')], 1],
+    ['Menu de data especial', [p('papel', 'k', 'Data especial', 'Menu de *festa*', 'Arraste para ver o menu'), p('cardapiopapel', 'k', 'Entradas', 'Para *começar*', '', { c: 'Nome do prato | o que vem nele\nNome do prato | o que vem nele\nNome do prato | o que vem nele' }), p('cardapiopapel', 'k', 'Principais', 'Da *brasa*', '', { c: 'Nome do prato | o que vem nele\nNome do prato | o que vem nele\nNome do prato | o que vem nele' }), p('cardapiopapel', 'k', 'Doces', 'Para *fechar*', '', { c: 'Nome do doce | o que vem nele\nNome do doce | o que vem nele' }), p('simbologigante', 'e', 'Reservas', 'Garanta a sua *mesa*', 'Pelo link da bio.')], 1],
+    ['Almoço da semana', [p('lockup', 'e', 'Almoço', 'Executivo', 'Ter a sex  |  00h às 00h'), p('nomeprato', 'e', '', 'Primeiro prato', 'O que vem nele.'), p('nomeprato', 'e', '', 'Segundo prato', 'O que vem nele.'), p('nomeprato', 'e', '', 'Terceiro prato', 'O que vem nele.'), p('simbologigante', 'm', '', 'Vem almoçar', 'Chame por mensagem.')], 1],
+    ['Encontro especial', [p('encontro', 'e', '00 de mês', 'Noite a *quatro mãos*', 'Nome de um  +  Nome do outro'), p('fotorasgo', 'e', 'Quem vem', 'Nome do *convidado*', 'Conte quem é, em duas linhas.'), p('fotorasgo', 'e', 'Quem recebe', 'Nome da *casa*', 'Conte quem é, em duas linhas.'), p('recado', 'e', '', 'Poucos lugares', 'Reserve pelo link da bio')]],
     ['Dicas em texto', [p('manifesto', 'e', 'Arraste', 'Três coisas que *ninguém* conta', ''), p('numero', 'e', '', 'Primeira dica', 'Explique em duas linhas.', { n: '1' }), p('numero', 'c', '', 'Segunda dica', 'Explique em duas linhas.', { n: '2' }), p('numero', 'e', '', 'Terceira dica', 'Explique em duas linhas.', { n: '3' }), p('centro', 'm', 'Gostou?', 'Salve para não *esquecer*', '')]],
     ['Passo a passo com fotos', [p('fotocheia', 'e', 'Passo a passo', 'Como a gente *faz*', 'Arraste para ver'), p('fototopo', 'e', 'Passo 1', 'Comece *assim*', 'Descreva a etapa.'), p('fototopo', 'e', 'Passo 2', 'Depois, *isto*', 'Descreva a etapa.'), p('fototopo', 'e', 'Passo 3', 'E está *pronto*', 'Descreva a etapa.'), p('icone', 'm', '', 'Vem provar', 'Chame por mensagem.', { ic: 'garfo' })]],
     ['Álbum do evento', [p('fotocanto', 'e', 'Aconteceu', 'Foi *assim*', '00 de mês'), p('tresfotos', 'e', 'A chegada', 'Casa *cheia*', ''), p('duasfotos', 'e', '', 'Os *momentos*', 'Marque quem apareceu.'), p('polaroid', 'e', '', 'Obrigado!', 'Até a próxima.')]],
@@ -212,6 +244,8 @@ var CAT = (function () {
   ];
   // carrossel contínuo: [nome, estilo, esquema, textos das páginas]
   var CONT = [
+    ['Papel rasgado', 'rasgo', 'escuro', ['Um dia de *fogo*', 'A brasa', 'O corte', 'A mesa', 'Vem *ver*']],
+    ['Papel rasgado, claro', 'rasgo', 'papel', ['Do campo à *mesa*', 'De onde vem', 'Como fazemos', 'Vem *provar*']],
     ['Panorama', 'panorama', 'escuro', ['Uma imagem, *várias* telas', 'Continue *arrastando*', 'O melhor vem no *fim*', 'Vem *ver*']],
     ['Panorama claro', 'panorama', 'claro', ['Olhe com *calma*', 'Cada parte conta *algo*', 'Vem com a gente']],
     ['Faixa de fotos', 'faixa', 'escuro', ['Um dia na *casa*', 'De manhã', 'No meio do dia', 'À noite', 'Amanhã tem *mais*']],
@@ -227,15 +261,15 @@ var CAT = (function () {
     ['Janelas em arco, claro', 'arcos', 'claro', ['Um passeio pela *casa*', 'Por fora', 'Por dentro', 'Volte *sempre*']],
     ['Pincelada contínua', 'onda', 'escuro', ['Siga o *traço*', 'Ele continua', 'Mais um pouco', 'Chegou!']]
   ];
-  C.ESTILOS = { normal: [['cheia', 'Foto inteira'], ['topo', 'Foto em cima'], ['moldura', 'Foto com moldura'], ['lado', 'Texto ao lado'], ['polaroid', 'Polaroid'], ['bloco', 'Bloco sobre a foto']], continuo: [['faixa', 'Faixa de fotos'], ['panorama', 'Panorama'], ['colagem', 'Colagem'], ['linha', 'Linha do tempo'], ['arcos', 'Janelas em arco'], ['palavra', 'Palavra gigante'], ['onda', 'Pincelada']] };
+  C.ESTILOS = { normal: [['cheia', 'Foto inteira'], ['topo', 'Foto em cima'], ['moldura', 'Foto com moldura'], ['lado', 'Texto ao lado'], ['polaroid', 'Polaroid'], ['bloco', 'Bloco sobre a foto'], ['rasgo', 'Foto rasgada'], ['etiqueta', 'Nome na etiqueta']], continuo: [['rasgo', 'Papel rasgado'], ['faixa', 'Faixa de fotos'], ['panorama', 'Panorama'], ['colagem', 'Colagem'], ['linha', 'Linha do tempo'], ['arcos', 'Janelas em arco'], ['palavra', 'Palavra gigante'], ['onda', 'Pincelada']] };
 
   var VIDEO = [['barra', 'e', 'Título com barra', 'Título do *vídeo*', 'Uma linha de apoio'], ['tarja', 'e', 'Título em tarja', 'Olha como a gente faz isso', ''], ['tarja', 'c', 'Tarja, versão clara', 'Três segredos da casa', ''], ['topo', 'e', 'Título no alto', 'Espera até o *final*', ''], ['topo', 'c', 'Título no alto, claro', 'Receita da *casa*', ''], ['pincel', 'e', 'Pincelada', 'Direto ao ponto', ''], ['pincel', 'c', 'Pincelada clara', 'Hoje tem', ''], ['contorno', 'e', 'Letra com contorno', 'Olha *isso*', ''], ['legenda', 'e', 'Legenda de fala', 'Escreva aqui a frase falada', ''], ['legenda', 'c', 'Legenda clara', 'Escreva aqui a frase falada', ''], ['capitulo', 'e', 'Capítulo numerado', 'Primeiro passo', ''], ['lugar', 'e', 'Lugar', '{nome}', '{cidade}'], ['lugar', 'c', 'Lugar, claro', '{nome}', '{cidade}'], ['assina', 'e', 'Encerramento', '{arroba}', 'Siga para ver mais'], ['assina', 'c', 'Encerramento claro', '{arroba}', 'Siga para ver mais'], ['preco', 'e', 'Item com preço', 'Nome do item', '']];
-  var CAPA = [['reels', 'e', 'Reels com foto', 'Título do *Reels*', '{arroba}'], ['reels', 'c', 'Reels com foto, claro', 'Título do *Reels*', '{arroba}'], ['reelsicone', 'e', 'Reels com ícone', 'Bastidores', '{nome}', 'camera'], ['reelsicone', 'c', 'Reels com ícone, claro', 'Receita', '{nome}', 'fogo'], ['reelsicone', 'm', 'Reels na cor da marca', 'Dica', '{nome}', 'estrela'], ['reelsfaixa', 'e', 'Reels com faixa', 'Episódio 1', '']];
+  var CAPA = [['reelsrasgo', 'e', 'Reels com foto rasgada', 'Título do *Reels*', '{arroba}'], ['reelsrasgo', 'k', 'Reels rasgado, papel', 'Título do *Reels*', '{arroba}'], ['reels', 'e', 'Reels com foto', 'Título do *Reels*', '{arroba}'], ['reels', 'c', 'Reels com foto, claro', 'Título do *Reels*', '{arroba}'], ['reelsicone', 'e', 'Reels com ícone', 'Bastidores', '{nome}', 'camera'], ['reelsicone', 'c', 'Reels com ícone, claro', 'Receita', '{nome}', 'fogo'], ['reelsicone', 'm', 'Reels na cor da marca', 'Dica', '{nome}', 'estrela'], ['reelsfaixa', 'e', 'Reels com faixa', 'Episódio 1', '']];
 
   var MENU = '# Entrada\nNome do prato | o que vem nele\nNome do prato | o que vem nele\n# Principal\nNome do prato | o que vem nele\nNome do prato | o que vem nele\nNome do prato | o que vem nele\n# Sobremesa\nNome do doce | o que vem nele';
   // tamanhos que enchem a folha A4 sem sobra: [nome, mm]
   C.TAMANHOS = { 1: ['1 por folha (A4)', [198, 285]], 2: ['2 por folha', [140, 196]], 3: ['3 por folha (comprido)', [94, 196]], 4: ['4 por folha', [98, 140]], 8: ['8 por folha (plaquinha)', [98, 70]] };
-  var CARD = [['classico', 'c', 'Clássico, claro', 4], ['classico', 'e', 'Clássico, escuro', 4], ['rupestre', 'e', 'Estampa da marca', 2], ['rupestre', 'c', 'Estampa da marca, claro', 2], ['lista', 'c', 'Topo colorido', 4], ['lista', 'e', 'Topo colorido, escuro', 2], ['minimo', 'c', 'Simples, comprido', 3], ['minimo', 'e', 'Simples, escuro', 3], ['foto', 'c', 'Com foto', 2], ['foto', 'e', 'Com foto, escuro', 2], ['classico', 'p', 'Folha inteira', 1], ['plaquinha', 'c', 'Plaquinha de mesa', 8], ['plaquinha', 'e', 'Plaquinha escura', 8]];
+  var CARD = [['fino', 'k', 'Papel com símbolo', 4], ['fino', 'e', 'Escuro com símbolo', 2], ['classico', 'c', 'Clássico, claro', 4], ['classico', 'e', 'Clássico, escuro', 4], ['rupestre', 'e', 'Estampa da marca', 2], ['rupestre', 'c', 'Estampa da marca, claro', 2], ['lista', 'c', 'Topo colorido', 4], ['lista', 'e', 'Topo colorido, escuro', 2], ['minimo', 'c', 'Simples, comprido', 3], ['minimo', 'e', 'Simples, escuro', 3], ['foto', 'c', 'Com foto', 2], ['foto', 'e', 'Com foto, escuro', 2], ['classico', 'p', 'Folha inteira', 1], ['plaquinha', 'c', 'Plaquinha de mesa', 8], ['plaquinha', 'e', 'Plaquinha escura', 8]];
   var PDFS = [
     ['Apresentação da marca', 'claro', [['capa', { t: 'Conheça a *{nome}*', s: '{frase}' }], ['texto', { t: 'Quem somos', c: 'Conte em dois ou três parágrafos quem é a marca, o que faz e para quem.' }], ['fotos', { t: 'O espaço', c: 'Descreva as fotos.' }], ['texto', { t: 'Fale com a gente', c: '{endereco}\n{telefone}\n{site}\n{arroba}' }]]],
     ['Proposta para evento', 'claro', [['capa', { t: 'Proposta para o seu *evento*', s: 'Preparada para: nome do cliente' }], ['texto', { t: 'O evento', c: 'Data: 00/00\nHorário: 00h às 00h\nPessoas: 00\nEspaço: descreva' }], ['itens', { t: 'O que está incluído', c: MENU, s: 'Valores e condições na próxima página' }], ['texto', { t: 'Valores e condições', c: 'Valor por pessoa: R$ 00\nSinal: 00%\nPagamento: descreva\nCancelamento: descreva\nProposta válida até 00/00' }]]],
@@ -276,6 +310,10 @@ var CAT = (function () {
     els.push(R(0, 0, tot, h, 'fundo', { trava: 1 }));
     var passo = (tot - 0) / nf, topo, alt;
     if (estilo === 'panorama') { for (i = 0; i < nf; i++) els.push(F(Math.round(i * passo), 0, Math.ceil(passo) + 1, h)); els.push({ k: 'g', x: 0, y: h * 0.36, w: tot, h: h * 0.64, cor: 'fundo', forca: 0.95, trava: 1 }); topo = h * 0.62; }
+    else if (estilo === 'rasgo') {
+      // fotos de alturas alternadas que atravessam o corte, faixa de papel atrás e o símbolo gigante dividido entre as duas últimas telas
+      els.push({ k: 'r', x: -60, y: y0 + g(250), w: tot + 120, h: g(420), cor: 'painel', rasgo: 'tb', trava: 1 }); var gr = 34, lw = (tot - gr * (nf + 1)) / nf; for (i = 0; i < nf; i++) els.push(F(gr + i * (lw + gr), i % 2 ? y0 + g(150) : -g(20), lw, i % 2 ? g(640) : y0 + g(720), { rasgo: 'tblr' }));
+      els.push(DS.I('marca', (n - 1) * w - g(270), y0 + g(270), g(540), 'destaque')); topo = y0 + g(850); }
     else if (estilo === 'faixa') { alt = g(620); els.push(R(0, y0 + g(110), tot, alt + 40, 'painel')); var gp = 26, fw = (tot - gp * (nf + 1)) / nf; for (i = 0; i < nf; i++) els.push(F(gp + i * (fw + gp), y0 + g(110) + 20, fw, alt, { raio: 16 })); topo = y0 + g(830); }
     else if (estilo === 'linha') { els.push(R(0, y0 + g(420), tot, 12, 'destaque')); for (i = 0; i < nf; i++) { var cx = nf === n - 1 ? (i + 1) * w : (i + 0.5) * passo, q = g(500); els.push(R(cx - q / 2 - 14, y0 + g(426) - q / 2 - 14, q + 28, q + 28, 'destaque', { raio: 'c' }), F(cx - q / 2, y0 + g(426) - q / 2, q, q, { raio: 'c' })); } topo = y0 + g(770); }
     else if (estilo === 'colagem') { els.push(cor2(y0 + g(300), g(300))); for (i = 0; i < nf; i++) { var c2 = nf === n - 1 ? (i + 1) * w : (i + 0.5) * passo, a = g(480); els.push(F(c2 - a / 2, y0 + g(130) + (i % 2 ? 50 : 0), a, a, { moldura: 'claro', pe: 1, rot: i % 2 ? 5 : -5 })); } topo = y0 + g(850); }
@@ -297,7 +335,7 @@ var CAT = (function () {
   C.montar = function (o, perfil) {
     var f = C.FORMATOS[o.formato] || C.FORMATOS.post, w = f[1], h = f[2], fotos = o.fotos || [], tx = (o.textos || []).filter(function (s) { return String(s).trim(); }).map(function (s) { var q = String(s).split('|'); return { t: q[0].trim(), s: (q[1] || '').trim() }; }), capa = { o: o.olho || '', t: o.titulo || '{nome}', s: o.apoio || 'Arraste para o lado' }, fim = { t: o.fim || 'Vem com a gente', s: o.chamada || '{arroba}', b: '{arroba}' }, meio, pgs, r, i;
     var MAX = 20, story = o.formato === 'story';
-    var D = { cheia: 'fotocheia', topo: 'fototopo', moldura: 'fotomoldura', lado: 'fotolado', polaroid: 'polaroid', bloco: 'fotobloco' }[o.estilo] || 'fotocheia', q = { escuro: 'e', claro: 'c', marca: 'm', painel: 'p' }[o.esq] || 'e';
+    var D = { cheia: 'fotocheia', topo: 'fototopo', moldura: 'fotomoldura', lado: 'fotolado', polaroid: 'polaroid', bloco: 'fotobloco', rasgo: 'fotorasgo', etiqueta: 'nomeprato' }[o.estilo] || 'fotocheia', q = { escuro: 'e', claro: 'c', marca: 'm', painel: 'p', papel: 'k' }[o.esq] || 'e';
     if (o.unico) { r = C.paginas(o.titulo || 'Post', story ? 'story' : 'post', w, h, [[fotos.length ? D : 'manifesto', q, { o: capa.o, t: capa.t, s: o.apoio || '', c: o.apoio || '' }]], story); C.porFotos(r, fotos); return perfil ? C.preencher(r, perfil) : r; }
     if (o.continuo) {
       meio = tx.slice(0, MAX - 2); while (meio.length < Math.min(MAX - 2, Math.max(1, fotos.length - 1))) meio.push({ t: '', s: '' });
@@ -320,17 +358,19 @@ var CAT = (function () {
     if (pc.ger && pc.ger.d === 'plaquinha') { pc.els.forEach(function (e) { if (e.id === 'titulo') l[e.p || 0] = e.txt; }); pc.els.forEach(function (e) { if (e.id === 'apoio' && e.txt) l[e.p || 0] += ' | ' + e.txt; }); t.c = l.join('\n'); return t; }
     pc.els.forEach(function (e) { if (m[e.id]) t[m[e.id]] = e.txt; }); return t;
   };
-  C.refazCardapio = function (pc, qtd, textos) { var f = [], r; pc.els.forEach(function (e) { if (e.k === 'f') f.push(e.foto); }); r = C.cardapio(pc.ger.d, pc.ger.e, qtd, textos || C.textosCardapio(pc), pc.nome); C.porFotos(r, f); ['id', 'perfil', 'legenda', 'alt'].forEach(function (k) { if (pc[k]) r[k] = pc[k]; }); return r; };
+  // nome e data são opcionais; em branco, o desenho se ajusta
+  C.nomeiaCardapio = function (pc, nome, data) { var t = C.textosCardapio(pc), r; t.t = String(nome || '').trim(); t.a = String(data || '').trim(); r = C.refazCardapio(pc, pc.porFolha, t); if (/^Cardápio/.test(r.nome) || !pc.id) r.nome = t.t ? 'Cardápio: ' + t.t.replace(/\*/g, '') : 'Cardápio de evento'; return r; };
+  C.refazCardapio = function (pc, qtd, textos) { var f = [], r; pc.els.forEach(function (e) { if (e.k === 'f') f.push(e.foto); }); r = C.cardapio(pc.ger.d, pc.ger.e, qtd, textos || C.textosCardapio(pc), pc.nome); C.porFotos(r, f); ['id', 'perfil', 'legenda', 'alt', 'jogo', 'letras'].forEach(function (k) { if (pc[k]) r[k] = pc[k]; }); return r; };
 
   // manual da marca: logo, cores, letras e ícones do perfil, em A4
-  C.manual = function (pf) {
+  C.manual = function (pf) { var MT = typeof MO !== 'undefined' ? MO : require('./motor.js');
     var W = 1240, H = 1754, X = 110, L = W - 2 * X, T = DS.T, TI = DS.TI, R = DS.R, c = pf.cores, els = [], ft = pf.fontes;
     function pg(n, esq, l) { els = els.concat(limpa([R(0, 0, W, H, 'fundo', { trava: 1 })].concat(l), esq, n)); }
     function cab(t) { return [TI(t, X, 110, L, 120, 92), R(X, 250, 140, 8, 'destaque')]; }
     pg(0, 'escuro', [{ k: 'o', x: 0, y: 0, w: W, h: H, passo: 230, op: 0.07, cor: 'texto', trava: 1 }, DS.L(X, 560, L, 220, 'c'), TI('Manual da marca', X, 880, L, 150, 110, { al: 'c', va: 'm' }), T('apoio', '{frase}', X, 1050, L, 100, 36, { al: 'c', cor: 'apoio' }), T('rodape', '{site}', X, H - 170, L, 50, 26, { al: 'c', cor: 'apoio' })]);
     var l = cab('Logo'); ['escuro', 'claro', 'marca'].forEach(function (e, i) { var y = 340 + i * 400; l.push(R(X, y, L, 340, 'fundo', { e: e, raio: 16 }), R(X, y, L, 340, 'linha', { raio: 16, contorno: 2 }), { k: 'l', x: X + 200, y: y + 90, w: L - 400, h: 160, al: 'c', e: e }); }); l.push(T('nota', 'Deixe em volta da logo um espaço livre do tamanho de metade da altura dela. Não estique, não incline e não troque as cores.', X, 1540, L, 120, 28, { cor: 'apoio' })); pg(1, 'claro', l);
     l = cab('Cores'); [['escuro', 'Escura', 'Fundo e texto'], ['claro', 'Clara', 'Fundo e texto'], ['destaque', 'Destaque', 'Uma palavra, uma faixa ou um botão por arte'], ['apoio', 'Segunda cor', 'Detalhes pequenos']].forEach(function (k, i) { var y = 340 + i * 320, h = c[k[0]]; l.push(R(X, y, 420, 260, h, { raio: 16 }), R(X, y, 420, 260, 'linha', { raio: 16, contorno: 2 }), T('nome', k[1], X + 480, y + 20, L - 480, 60, 42, { peso: 700 }), T('codigo', h + '   RGB ' + [1, 3, 5].map(function (n) { return parseInt(h.substr(n, 2), 16); }).join(', '), X + 480, y + 90, L - 480, 50, 30), T('uso', k[2], X + 480, y + 150, L - 480, 90, 28, { cor: 'apoio' })); }); pg(2, 'claro', l);
-    pg(3, 'claro', cab('Letras').concat([T('r1', 'Títulos: ' + ft.titulo.familia, X, 340, L, 50, 30, { peso: 700, cor: 'tinta' }), TI('Aa Bb Cc 123', X, 400, L, 230, 200), TI('Uma frase com *destaque*', X, 650, L, 160, 110), R(X, 860, L, 2, 'linha'), T('r2', 'Textos: ' + ft.texto.familia, X, 910, L, 50, 30, { peso: 700, cor: 'tinta' }), T('a2', 'Aa Bb Cc 123', X, 970, L, 180, 130), T('p2', 'Texto corrido usa esta letra, em frases curtas. Títulos ficam com a outra, sempre maiores que o texto, com só uma palavra em destaque.', X, 1170, L, 220, 36)]));
+    pg(3, 'claro', cab('Letras').concat([T('r1', 'Títulos: ' + MT.fonte(pf, 'titulo').fam, X, 340, L, 50, 30, { peso: 700, cor: 'tinta' }), TI('Aa Bb Cc 123', X, 400, L, 230, 200), TI('Uma frase com *destaque*', X, 650, L, 160, 110), R(X, 860, L, 2, 'linha'), T('r2', 'Textos: ' + MT.fonte(pf, 'texto').fam, X, 910, L, 50, 30, { peso: 700, cor: 'tinta' }), T('a2', 'Aa Bb Cc 123', X, 970, L, 180, 130), T('p2', 'Texto corrido em frases curtas. Títulos sempre maiores que o texto, com só uma palavra em destaque.', X, 1170, L, 220, 36)]));
     l = cab('Ícones'); (pf.icones.length ? pf.icones : ['estrela', 'coracao', 'data', 'pino', 'fone', 'camera']).slice(0, 25).forEach(function (n, i) { l.push(DS.I(n, X + 20 + (i % 5) * 206, 350 + Math.floor(i / 5) * 210, 140, i % 2 ? 'texto' : 'tinta')); }); l.push(T('nota', 'Traço único, sem preenchimento, numa cor só.', X, 1450, L, 60, 28, { cor: 'apoio' }), DS.L(X, H - 200, L, 80, 'c')); pg(4, 'claro', l);
     return C.preencher(peca('Manual da marca', 'pdf', W, H, 5, els, { mm: [210, 297] }), pf);
   };
@@ -346,7 +386,7 @@ var CAT = (function () {
     VIDEO.forEach(function (m, i) { por('video' + i, 'video', 'Títulos para vídeo', m[2], function () { return peca(m[2], 'video', 1080, 1920, 1, limpa(desenha(DS.video, m[0], 1080, 1920, 1, { t: m[3], s: m[4] }), E[m[1]], 0), { vazado: 1 }); }); });
     CAPA.forEach(function (m, i) { por('capa' + i, 'capa', 'Capas de Reels', m[2], function () { return peca(m[2], 'capa', 1080, 1920, 1, limpa(desenha(DS.capa, m[0], 1080, 1920, 1, { t: m[3], s: m[4], ic: m[5] }), E[m[1]], 0)); }); });
     var IC = typeof ICONES !== 'undefined' ? ICONES : require('./icones.js'), pref = perfil && perfil.icones || [], nomes = pref.concat(Object.keys(IC).filter(function (k) { return pref.indexOf(k) < 0 && ['seta', 'certo', 'xis', 'aspas'].indexOf(k) < 0; }));
-    nomes.forEach(function (k, i) { if (IC[k]) por('dest_' + k, 'capa', 'Ícones de destaque', IC[k].n, function () { return peca('Destaque: ' + IC[k].n, 'capa', 1080, 1080, 1, limpa(desenha(DS.capa, i % 2 ? 'destaque2' : 'destaque', 1080, 1080, 0, { ic: k }), 'escuro', 0)); }); });
+    nomes.forEach(function (k, i) { if (IC[k]) por('dest_' + k, 'capa', 'Ícones de destaque', IC[k].n, function () { return peca('Destaque: ' + IC[k].n, 'capa', 1080, 1080, 1, limpa(desenha(DS.capa, perfil && perfil.estilo && perfil.estilo.textura ? 'destaque3' : i % 2 ? 'destaque2' : 'destaque', 1080, 1080, 0, { ic: k }), 'escuro', 0)); }); });
     CARD.forEach(function (m, i) { por('card' + i, 'cardapio', 'Cardápio de evento', m[2], function () { return C.cardapio(m[0], E[m[1]], m[3], { t: m[0] === 'plaquinha' ? '' : 'Nome do evento', a: '00 de mês de 0000', c: m[0] === 'plaquinha' ? 'Nome do prato | o que vem nele' : MENU, s: '{arroba}' }, m[2]); }, 1); });
     function varias(l, tipo, tab, w, h, grupo, x) { l.forEach(function (m, i) { por(tipo + i, tipo, grupo, m[0], function () { var els = []; m[2].forEach(function (g, j) { els = els.concat(limpa(desenha(tab, g[0], w, h, 0, g[1]), m[1], j)); }); return peca(m[0], tipo, w, h, m[2].length, els, x); }, /Cardápio/.test(m[0])); }); }
     varias(PDFS, 'pdf', DS.a4, 1240, 1754, 'Material em PDF', { mm: [210, 297] }); varias(SL, 'slide', DS.slide, 1920, 1080, 'Apresentação', {});

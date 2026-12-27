@@ -3,7 +3,7 @@
 var MO = (function () {
   var M = {}, IC = typeof ICONES !== 'undefined' ? ICONES : (typeof require !== 'undefined' ? require('./icones.js') : {});
   M.TIPOS = { t: 'Texto', f: 'Foto', r: 'Forma', i: 'Ícone', l: 'Logo', g: 'Degradê', b: 'Pincelada', o: 'Estampa', m: 'Cardápio' };
-  M.ESQ = { escuro: 'Escuro', claro: 'Claro', marca: 'Cor da marca', painel: 'Neutro' };
+  M.ESQ = { escuro: 'Escuro', claro: 'Claro', marca: 'Cor da marca', painel: 'Neutro', papel: 'Papel' };
 
   // ---------- cores ----------
   function hex(c) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); if (m) return [parseInt(m[1].substr(0, 2), 16), parseInt(m[1].substr(2, 2), 16), parseInt(m[1].substr(4, 2), 16)]; return null; }
@@ -11,15 +11,19 @@ var MO = (function () {
   M.mistura = function (a, b, p) { var x = hex(a), y = hex(b); if (!x || !y) return a; return paraHex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * p; })); };
   function lum(c) { var h = hex(c) || [0, 0, 0], v = h.map(function (n) { n /= 255; return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
   M.contraste = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  function melhor(fundo, a, b) { return M.contraste(fundo, a) >= M.contraste(fundo, b) ? a : b; }
+  // entre escura (a) e clara (b), a que se lê melhor; quase empatadas, fica a clara, como em letra branca sobre vermelho
+  function melhor(fundo, a, b) { return M.contraste(fundo, a) * 0.9 > M.contraste(fundo, b) ? a : b; }
   // os papéis de cor mudam com o esquema; o desenho nunca usa cor fixa
   M.paleta = function (perfil, esq) {
     var c = perfil && perfil.cores || {}, e = c.escuro || '#151515', cl = c.claro || '#F5F2EF', d = c.destaque || '#F05252', p = {};
-    if (esq === 'claro') p = { fundo: cl, texto: e, destaque: d };
+    var jg = String(perfil && perfil.jogo || '').split('.');
+    if (jg.length === 2 && NCOR[jg[0]] && NCOR[jg[1]] && jg[0] !== jg[1]) { var q = { escuro: e, claro: cl, destaque: d, apoio: c.apoio || '#D9C39A' }; p = { fundo: q[jg[0]], destaque: q[jg[1]] }; p.texto = melhor(p.fundo, e, cl); if (esq === 'painel') p.fundo = M.mistura(p.fundo, p.texto, 0.09); if (esq !== 'papel') esq = esq === 'painel' ? esq : 'jogo'; else esq = 'jogo'; }
+    else if (esq === 'claro') p = { fundo: cl, texto: e, destaque: d };
     else if (esq === 'marca') { p = { fundo: d, texto: melhor(d, e, cl) }; p.destaque = p.texto === e ? cl : e; if (M.contraste(p.destaque, d) < 2.2) p.destaque = p.texto; }
     else if (esq === 'painel') p = { fundo: M.mistura(e, cl, 0.09), texto: cl, destaque: d };
+    else if (esq === 'papel') p = { fundo: M.mistura(cl, c.apoio || '#D9C39A', 0.34), texto: M.mistura(e, c.apoio || '#D9C39A', 0.2), destaque: d };
     else p = { fundo: e, texto: cl, destaque: d };
-    p.painel = M.mistura(p.fundo, p.texto, esq === 'marca' ? 0.14 : 0.08);
+    p.painel = M.mistura(p.fundo, p.texto, esq === 'marca' ? 0.14 : 0.08); if (esq === 'papel') p.painel = M.mistura(p.fundo, c.apoio || '#D9C39A', 0.5);
     p.apoio = M.mistura(p.texto, p.fundo, esq === 'marca' ? 0.08 : 0.28);
     p.linha = M.mistura(p.fundo, p.texto, 0.28);
     p.sobre = melhor(p.destaque, e, cl); p.marca = d; p.claro = cl; p.escuro = e; p.apoio2 = c.apoio || '#FFD166';
@@ -29,22 +33,34 @@ var MO = (function () {
   function cor(P, n) { return /^#/.test(n || '') ? n : P[n] || P.texto; }
 
   // ---------- texto ----------
+  // letras: 'principal.secundária', cada uma sendo titulo, texto ou extra (as três fontes da marca)
+  var FT = { titulo: 1, texto: 1, extra: 1 };
+  M.arrumaLetras = function (v, fs) { var p = String(v === 'titulo' || v === 'texto' ? v + '.' + v : v || '').split('.'); return p.length === 2 && FT[p[0]] && FT[p[1]] && (!fs || fs[p[0]] && fs[p[1]]) ? p.join('.') : 'titulo.texto'; };
   M.fonte = function (perfil, papel) {
-    var f = perfil && perfil.fontes && perfil.fontes[papel === 'titulo' ? 'titulo' : 'texto'] || {};
-    return { fam: f.familia || 'Inter', peso: f.peso || (papel === 'titulo' ? 700 : 400), esp: +f.espaco || 0, escala: +f.escala || 1, caixa: f.caixa ? 1 : 0 };
+    var fs = perfil && perfil.fontes || {}, tit = papel === 'titulo', k = M.arrumaLetras(perfil && perfil.letras, fs).split('.')[tit ? 0 : 1], f = fs[k] || {};
+    if (k !== (tit ? 'titulo' : 'texto')) f = { familia: f.familia, reserva: f.reserva, escala: f.escala, peso: k === 'titulo' ? f.peso : tit ? Math.max(700, f.peso || 0) : 400 };
+    return { fam: f.familia || 'Inter', peso: f.peso || (tit ? 700 : 400), esp: +f.espaco || 0, escala: +f.escala || 1, reserva: f.reserva || '', caixa: f.caixa ? 1 : 0 };
   };
-  function fonteCss(perfil, el, tam) { var f = M.fonte(perfil, el.fonte); return (el.peso || f.peso) + ' ' + tam + 'px "' + f.fam.replace(/"/g, '') + '", Inter, "Segoe UI", Arial, sans-serif'; }
+  // combinações possíveis: fundo x destaque entre as cores da marca, e principal x secundária entre as fontes dela
+  var NCOR = { escuro: 'Escuro', claro: 'Claro', destaque: 'Destaque', apoio: 'Segunda cor' };
+  M.jogos = function () { var o = [], a, b; for (a in NCOR) for (b in NCOR) if (a !== b) o.push([a + '.' + b, 'Fundo: ' + NCOR[a] + ', destaque: ' + NCOR[b]]); return o; };
+  M.combinaLetras = function (perfil) { var fs = perfil.fontes, l = ['titulo', 'texto', 'extra'].filter(function (k, i, t) { return fs[k] && !t.slice(0, i).some(function (q) { return fs[q] && fs[q].familia === fs[k].familia; }); }), o = []; l.forEach(function (a) { l.forEach(function (b) { o.push([a + '.' + b, a === b ? 'Só ' + fs[a].familia : fs[a].familia + ' + ' + fs[b].familia]); }); }); return o; };
+  // a peça pode ter as próprias cores e letras; 'modelo' = as do desenho, mesmo que a marca tenha uma combinação fixa
+  M.perfilDa = function (peca, perfil) { if (!peca || !perfil || !peca.jogo && !peca.letras) return perfil; var o = {}, k; for (k in perfil) o[k] = perfil[k]; if (peca.jogo) o.jogo = peca.jogo === 'modelo' ? '' : peca.jogo; if (peca.letras) o.letras = peca.letras; return o; };
+  function fonteCss(perfil, el, tam) { var f = M.fonte(perfil, el.fonte); return (el.peso || f.peso) + ' ' + tam + 'px "' + f.fam.replace(/"/g, '') + '", ' + (f.reserva ? '"' + f.reserva.replace(/"/g, '') + '", ' : '') + 'Inter, "Segoe UI", Arial, sans-serif'; }
+  // forte: a palavra entre asteriscos sai em negrito, na mesma cor
+  function forteCss(perfil, el, tam) { return fonteCss(perfil, { fonte: el.fonte, peso: 800 }, tam); }
   // *palavra* sai na cor de destaque
   function pedacos(txt) { var o = [], on = false, i, l = String(txt).split(/(\*)/); for (i = 0; i < l.length; i++) { if (l[i] === '*') on = !on; else if (l[i]) o.push([l[i], on]); } return o; }
   M.semMarca = function (t) { return String(t || '').replace(/\*/g, ''); };
   function palavras(par) { var o = [], p = pedacos(par), i, j, w; for (i = 0; i < p.length; i++) { w = p[i][0].split(/(\s+)/); for (j = 0; j < w.length; j++) if (w[j]) o.push({ t: w[j], d: p[i][1], e: /^\s+$/.test(w[j]) }); } return o; }
   function medir(ctx, t, esp) { return ctx.measureText(t).width + (esp ? esp * t.length : 0); }
-  function quebrar(ctx, txt, larg, esp) {
+  function quebrar(ctx, txt, larg, esp, f1, f2) {
     var pars = String(txt).split('\n'), li = [], i, j, w, atual, lg, x, junto, larga = false;
     for (i = 0; i < pars.length; i++) {
       w = palavras(pars[i]); atual = []; lg = 0;
       for (j = 0; j < w.length; j++) {
-        x = medir(ctx, w[j].t, esp);
+        if (f2) ctx.font = w[j].d ? f2 : f1; x = medir(ctx, w[j].t, esp);
         if (w[j].e) { if (atual.length) { atual.push({ t: ' ', d: w[j].d, w: medir(ctx, ' ', esp), e: 1 }); lg += atual[atual.length - 1].w; } continue; }
         junto = x; if (junto > larg + 0.5) larga = true;
         if (atual.length && lg + x > larg + 0.5 && atual[atual.length - 1].e) { while (atual.length && atual[atual.length - 1].e) lg -= atual.pop().w; li.push({ p: atual, w: lg }); atual = []; lg = 0; }
@@ -53,13 +69,13 @@ var MO = (function () {
       while (atual.length && atual[atual.length - 1].e) lg -= atual.pop().w;
       li.push({ p: atual, w: lg });
     }
-    return { linhas: li, larga: larga };
+    if (f2) ctx.font = f1; return { linhas: li, larga: larga };
   }
   // diminui a letra até caber na caixa; passou = nem no tamanho mínimo coube
   M.ajustar = function (ctx, perfil, el) {
     var f = M.fonte(perfil, el.fonte), txt = el.caixa || f.caixa ? String(el.txt || '').toUpperCase() : String(el.txt || ''), tam = (el.tam || 40) * f.escala, min = Math.max(el.min || 0, tam * 0.42), entre = el.entre || (el.fonte === 'titulo' ? 1.06 : 1.36), r, alt, esp;
     for (;;) {
-      ctx.font = fonteCss(perfil, el, tam); esp = ((el.esp || 0) + f.esp) * tam; r = quebrar(ctx, txt, el.w, esp); alt = r.linhas.length * tam * entre;
+      ctx.font = fonteCss(perfil, el, tam); esp = ((el.esp || 0) + f.esp) * tam; r = quebrar(ctx, txt, el.w, esp, ctx.font, el.forte ? forteCss(perfil, el, tam) : ''); alt = r.linhas.length * tam * entre;
       if ((!r.larga && alt <= el.h + 1) || tam <= min) break;
       tam = Math.max(min, tam * 0.95);
     }
@@ -68,17 +84,17 @@ var MO = (function () {
   function escreve(ctx, t, x, y, esp) { var i; if (!esp) { ctx.fillText(t, x, y); return; } for (i = 0; i < t.length; i++) { ctx.fillText(t.charAt(i), x, y); x += ctx.measureText(t.charAt(i)).width + esp; } }
   function dTexto(ctx, el, P, perfil) {
     if (!String(el.txt || '').trim()) return;
-    var a = M.ajustar(ctx, perfil, el), y = el.y, i, j, l, x, c = cor(P, el.cor || 'texto'), d = cor(P, el.cor2 || (el.cor === 'tinta' ? 'texto' : 'tinta'));
+    var a = M.ajustar(ctx, perfil, el), y = el.y, i, j, l, x, c = cor(P, el.cor || 'texto'), d = cor(P, el.cor2 || (el.cor === 'tinta' ? 'texto' : 'tinta')), f1 = ctx.font, f2 = el.forte ? forteCss(perfil, el, a.tam) : ''; if (f2) d = c;
     if (el.va === 'm') y += (el.h - a.alt) / 2; else if (el.va === 'b') y += el.h - a.alt;
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     for (i = 0; i < a.linhas.length; i++) {
       l = a.linhas[i]; x = el.x + (el.al === 'c' ? (el.w - l.w) / 2 : el.al === 'r' ? el.w - l.w : 0);
       var cy = y + a.tam * a.entre * (i + 0.5);
-      if (el.tarja && l.p.length) { ctx.fillStyle = cor(P, el.tarja); caixa(ctx, x - a.tam * 0.28, cy - a.tam * a.entre / 2 - 1, l.w + a.tam * 0.56, a.tam * a.entre + 2, el.raio || 0); ctx.fill(); }
+      if (el.tarja && l.p.length) { ctx.fillStyle = cor(P, el.tarja); caixa(ctx, x - a.tam * 0.28, cy - a.tam * a.entre / 2 - 1, l.w + a.tam * 0.56, a.tam * a.entre + 2, el.raio || 0, rasgada(perfil) ? 'tblr' : ''); ctx.fill(); }
       if (el.contorno) { ctx.lineJoin = 'round'; ctx.lineWidth = a.tam * 0.16; ctx.strokeStyle = cor(P, el.contorno); }
       for (j = 0; j < l.p.length; j++) {
         if (el.contorno && !l.p[j].e) ctx.strokeText(l.p[j].t, x, cy + a.tam * 0.04);
-        ctx.fillStyle = l.p[j].d ? d : c;
+        ctx.fillStyle = l.p[j].d ? d : c; if (f2) ctx.font = l.p[j].d ? f2 : f1;
         if (el.vazado) { ctx.lineWidth = Math.max(2, a.tam * 0.025); ctx.strokeStyle = ctx.fillStyle; ctx.strokeText(l.p[j].t, x, cy + a.tam * 0.04); }
         else escreve(ctx, l.p[j].t, x, cy + a.tam * 0.04, a.esp);
         x += l.p[j].w;
@@ -100,7 +116,7 @@ var MO = (function () {
       for (i = 0; i < it.length; i++) {
         x = it[i];
         if (x.sec) { if (y) y += k * 0.7; a = { fonte: 'titulo', txt: x.sec, x: 0, y: y, w: el.w, h: 1e5, tam: k * 1.25, cor: 'tinta', al: el.al }; a.r = M.ajustar(ctx, perfil, a); r.push(a); y += a.r.alt + k * 0.3; continue; }
-        var wp = 0; if (x.preco && !cx) { ctx.font = fonteCss(perfil, { fonte: 'texto', peso: 700 }, k * M.fonte(perfil, 'texto').escala); wp = ctx.measureText(x.preco).width + k * 0.6; r.push({ fonte: 'texto', peso: 700, txt: x.preco, x: el.w - wp, y: y, w: wp, h: k * 1.6, tam: k, cor: 'tinta', al: 'r' }); }
+        var wp = 0; if (x.preco && !cx) { var fp = M.fonte(perfil, 'titulo'); ctx.font = fonteCss(perfil, { fonte: 'titulo' }, k * 1.1 * fp.escala); wp = medir(ctx, fp.caixa ? x.preco.toUpperCase() : x.preco, fp.esp * k * 1.1 * fp.escala) + k * 0.6; r.push({ fonte: 'titulo', txt: x.preco, x: el.w - wp, y: y, w: wp, h: k * 1.6, tam: k * 1.1, cor: 'tinta', al: 'r' }); }
         a = { fonte: 'texto', peso: 700, txt: x.nome + (cx && x.preco ? '  *' + x.preco + '*' : ''), x: 0, y: y, w: el.w - wp, h: 1e5, tam: k, cor: 'texto', al: el.al, entre: 1.25 }; a.r = M.ajustar(ctx, perfil, a); r.push(a); y += a.r.alt;
         if (x.desc) { a = { fonte: 'texto', txt: x.desc, x: 0, y: y, w: el.w - (cx ? 0 : wp * 0.5), h: 1e5, tam: k * 0.78, cor: 'apoio', al: el.al, entre: 1.3 }; a.r = M.ajustar(ctx, perfil, a); r.push(a); y += a.r.alt; }
         y += k * 0.55;
@@ -116,7 +132,29 @@ var MO = (function () {
   }
 
   // ---------- formas ----------
-  function caixa(ctx, x, y, w, h, r) {
+  function rasgada(perfil) { return !!(perfil && perfil.estilo && perfil.estilo.borda === 'rasgada'); }
+  // lados rasgados como papel (t cima, r direita, b baixo, l esquerda); o mesmo lugar rasga sempre igual, para o contínuo emendar
+  function rasga(ctx, x, y, w, h, lados) {
+    var r = sorte(Math.round(Math.abs(x) * 7 + Math.abs(y) * 3 + w + h) % 9973 + 1), a = Math.max(3, Math.min(Math.min(w, h) * 0.07, 24));
+    function lado(x0, y0, x1, y1, nx, ny, on) { if (!on) { ctx.lineTo(x1, y1); return; } var n = Math.max(6, Math.round((Math.abs(x1 - x0) + Math.abs(y1 - y0)) / (a * 0.9 + 3))), d = 0.5, i, f; for (i = 1; i <= n; i++) { d = Math.max(0, Math.min(1, d + (r() - 0.5) * 0.8)); f = i === n ? 0 : (d * 0.75 + r() * 0.25) * a; ctx.lineTo(x0 + (x1 - x0) * i / n + nx * f, y0 + (y1 - y0) * i / n + ny * f); } }
+    function tem(l) { return lados.indexOf(l) >= 0; }
+    ctx.beginPath(); ctx.moveTo(x, y); lado(x, y, x + w, y, 0, 1, tem('t')); lado(x + w, y, x + w, y + h, -1, 0, tem('r')); lado(x + w, y + h, x, y + h, 0, -1, tem('b')); lado(x, y + h, x, y, 1, 0, tem('l')); ctx.closePath();
+  }
+  // na marca de borda rasgada, canto arredondado e botão comprido viram papel rasgado; círculo e arco continuam
+  function rasgoDe(el, perfil) { if (el.rasgo) return el.rasgo; if (!rasgada(perfil) || el.contorno) return ''; return typeof el.raio === 'number' && el.raio > 0 || el.raio === 'c' && el.w > el.h * 2 ? 'tblr' : ''; }
+  // textura do fundo: mancha e grão, feita uma vez e repetida sem emenda. escuro = parede queimada, claro = papel
+  var TEX = {};
+  function textura(tipo) {
+    if (TEX[tipo] !== undefined) return TEX[tipo]; TEX[tipo] = null;
+    var W = 432, H = 540, c = document.createElement('canvas'), g, im, r = sorte(tipo === 'escuro' ? 31 : 77), oit = tipo === 'escuro' ? [[5, 0.3], [14, 0.28], [36, 0.24], [108, 0.18]] : [[3, 0.3], [18, 0.25], [54, 0.25], [108, 0.2]], i, x, y, k; c.width = W; c.height = H; g = c.getContext('2d'); if (!g.createImageData) return null;
+    oit = oit.map(function (o) { var t = [], n = o[0] * o[0]; for (i = 0; i < n; i++) t.push(r()); return { n: o[0], p: o[1], t: t }; }); im = g.createImageData(W, H);
+    function v(o, fx, fy) { var a = fx * o.n, b = fy * o.n, x0 = Math.floor(a), y0 = Math.floor(b), u = a - x0, w = b - y0, x1 = (x0 + 1) % o.n, y1 = (y0 + 1) % o.n; u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w); return (o.t[y0 * o.n + x0] * (1 - u) + o.t[y0 * o.n + x1] * u) * (1 - w) + (o.t[y1 * o.n + x0] * (1 - u) + o.t[y1 * o.n + x1] * u) * w; }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var s = 0; for (k = 0; k < oit.length; k++) s += v(oit[k], x / W, y / H) * oit[k].p; s = (s - 0.5) * 2.4 + (Math.random() - 0.5) * (tipo === 'escuro' ? 0.22 : 0.5); i = (y * W + x) * 4; if (tipo === 'escuro') { im.data[i] = s > 0 ? 176 : 0; im.data[i + 1] = s > 0 ? 138 : 0; im.data[i + 2] = s > 0 ? 118 : 0; im.data[i + 3] = Math.min(150, s > 0 ? s * 62 : -s * 130); } else { im.data[i] = s > 0 ? 92 : 255; im.data[i + 1] = s > 0 ? 66 : 255; im.data[i + 2] = s > 0 ? 38 : 255; im.data[i + 3] = Math.min(80, Math.abs(s) * 34); } }
+    g.putImageData(im, 0, 0); return (TEX[tipo] = c);
+  }
+  function dTextura(ctx, el, P) { var t = textura(lum(cor(P, el.cor)) < 0.3 ? 'escuro' : 'claro'), w = el.h * 0.8, x; if (!t) return; if (el.cor === 'destaque' || P.fundo === P.marca) ctx.globalAlpha *= 0.45; for (x = el.x; x < el.x + el.w; x += w) ctx.drawImage(t, 0, 0, t.width, t.height, x, el.y, w + 0.5, el.h); }
+  function caixa(ctx, x, y, w, h, r, rasgo) {
+    if (rasgo) { rasga(ctx, x, y, w, h, rasgo); return; }
     var q = r instanceof Array ? r : [r, r, r, r], m = Math.min(w, h) / 2; q = q.map(function (v) { return Math.max(0, Math.min(v || 0, m)); });
     ctx.beginPath(); ctx.moveTo(x + q[0], y); ctx.lineTo(x + w - q[1], y); ctx.arcTo(x + w, y, x + w, y + q[1], q[1]); ctx.lineTo(x + w, y + h - q[2]); ctx.arcTo(x + w, y + h, x + w - q[2], y + h, q[2]); ctx.lineTo(x + q[3], y + h); ctx.arcTo(x, y + h, x, y + h - q[3], q[3]); ctx.lineTo(x, y + q[0]); ctx.arcTo(x, y, x + q[0], y, q[0]); ctx.closePath();
   }
@@ -136,10 +174,17 @@ var MO = (function () {
     ic.d.forEach(function (d) { ctx.stroke(new Path2D(d)); }); ctx.restore();
   }
   M.icone = dIcone;
-  function dFoto(ctx, el, P, R) {
-    var im = el.foto && R && R.fotos && R.fotos[el.foto], w = el.w, h = el.h, m = Math.min(w, h);
+  // desenho oficial em vetor: partes = perfil.vetor.simbolo, .nome ou .frase, dentro da caixa pedida
+  function dVetor(ctx, v, x, y, s, c) { if (typeof Path2D === 'undefined') return; ctx.save(); ctx.translate(x - v.x * s, y - v.y * s); ctx.scale(s, s); ctx.fillStyle = c; v.d.forEach(function (d) { ctx.fill(new Path2D(d)); }); ctx.restore(); }
+  // 'marca' = o símbolo da marca, seja qual for; o ícone que é o símbolo também sai com o desenho oficial
+  function dSimbolo(ctx, perfil, nome, x, y, w, h, c, esp) {
+    var v = perfil.vetor && perfil.vetor.simbolo, s; if (v && (nome === 'marca' || nome === perfil.simbolo)) { s = Math.min(w / v.w, h / v.h); dVetor(ctx, v, x + (w - v.w * s) / 2, y + (h - v.h * s) / 2, s, c); return; }
+    dIcone(ctx, nome === 'marca' ? perfil.simbolo || perfil.icones && perfil.icones[0] || 'estrela' : nome, x, y, w, h, c, esp);
+  }
+  function dFoto(ctx, el, P, R, perfil) {
+    var rg = rasgoDe(el, perfil), im = el.foto && R && R.fotos && R.fotos[el.foto], w = el.w, h = el.h, m = Math.min(w, h);
     ctx.save(); if (el.moldura) { ctx.fillStyle = cor(P, el.moldura); var b = m * 0.045; caixa(ctx, el.x - b, el.y - b, w + 2 * b, h + (el.pe ? m * 0.2 : 2 * b), 4); ctx.fill(); }
-    if (el.raio === 'c') caixa(ctx, el.x, el.y, w, h, m / 2); else if (el.raio === 'arco') caixa(ctx, el.x, el.y, w, h, [m / 2, m / 2, 0, 0]); else caixa(ctx, el.x, el.y, w, h, el.raio || 0);
+    if (el.raio === 'c') caixa(ctx, el.x, el.y, w, h, m / 2); else if (el.raio === 'arco') caixa(ctx, el.x, el.y, w, h, [m / 2, m / 2, 0, 0]); else caixa(ctx, el.x, el.y, w, h, el.raio || 0, rg);
     ctx.clip();
     if (im && im.width) {
       var z = Math.max(w / im.width, h / im.height) * (el.zoom || 1), iw = im.width * z, ih = im.height * z;
@@ -160,19 +205,19 @@ var MO = (function () {
     if (el.rot) { ctx.translate(el.x + el.w / 2, el.y + el.h / 2); ctx.rotate(el.rot * Math.PI / 180); ctx.translate(-el.x - el.w / 2, -el.y - el.h / 2); }
     if (el.k === 't') dTexto(ctx, el, P, perfil);
     else if (el.k === 'm') dCardapio(ctx, el, P, perfil);
-    else if (el.k === 'f') dFoto(ctx, el, P, R);
+    else if (el.k === 'f') dFoto(ctx, el, P, R, perfil);
     else if (el.k === 'r') {
-      caixa(ctx, el.x, el.y, el.w, el.h, el.raio === 'c' ? 1e5 : el.raio || 0);
-      if (el.contorno) { ctx.lineWidth = el.contorno; ctx.strokeStyle = cor(P, el.cor); if (el.traco) ctx.setLineDash([el.traco, el.traco]); ctx.stroke(); } else { ctx.fillStyle = cor(P, el.cor); ctx.fill(); }
+      caixa(ctx, el.x, el.y, el.w, el.h, el.raio === 'c' ? 1e5 : el.raio || 0, rasgoDe(el, perfil));
+      if (el.contorno) { ctx.lineWidth = el.contorno; ctx.strokeStyle = cor(P, el.cor); if (el.traco) ctx.setLineDash([el.traco, el.traco]); ctx.stroke(); } else { ctx.fillStyle = cor(P, el.cor); ctx.fill(); if (el.trava && el.op === undefined && perfil.estilo && perfil.estilo.textura) { if (el.rasgo || el.rot) ctx.clip(); dTextura(ctx, el, P); } }
     } else if (el.k === 'b') { ctx.translate(el.x, el.y); pincel(ctx, el, el.w, el.h); ctx.fillStyle = cor(P, el.cor); ctx.fill(); }
     else if (el.k === 'g') {
       g = el.dir === 'h' ? ctx.createLinearGradient(el.x, 0, el.x + el.w, 0) : ctx.createLinearGradient(0, el.y, 0, el.y + el.h); c = cor(P, el.cor);
       if (el.inv) { g.addColorStop(0, rgba(c, el.forca || 0.95)); g.addColorStop(1, rgba(c, 0)); } else { g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.62, rgba(c, (el.forca || 0.95) * 0.86)); g.addColorStop(1, rgba(c, el.forca || 0.95)); }
       ctx.fillStyle = g; ctx.fillRect(el.x, el.y, el.w, el.h);
-    } else if (el.k === 'i') dIcone(ctx, el.ic, el.x, el.y, el.w, el.h, cor(P, el.cor || 'tinta'), el.esp);
+    } else if (el.k === 'i') dSimbolo(ctx, perfil, el.ic, el.x, el.y, el.w, el.h, cor(P, el.cor || 'tinta'), el.esp);
     else if (el.k === 'o') {
       var l = el.ics && el.ics.length ? el.ics : perfil.icones && perfil.icones.length ? perfil.icones : ['estrela'], ps = el.passo || 180, t = ps * 0.5, n = 0; ctx.beginPath(); ctx.rect(el.x, el.y, el.w, el.h); ctx.clip();
-      for (j = 0; j * ps < el.h + ps; j++) for (i = 0; i * ps < el.w + ps; i++) dIcone(ctx, l[(n++ + j) % l.length], el.x + i * ps - (j % 2 ? ps / 2 : 0) + ps * 0.1, el.y + j * ps + ps * 0.1, t, t, cor(P, el.cor || 'texto'), 6);
+      for (j = 0; j * ps < el.h + ps; j++) for (i = 0; i * ps < el.w + ps; i++) dSimbolo(ctx, perfil, l[(n++ + j) % l.length], el.x + i * ps - (j % 2 ? ps / 2 : 0) + ps * 0.1, el.y + j * ps + ps * 0.1, t, t, cor(P, el.cor || 'texto'), 6);
     } else if (el.k === 'l') dLogo(ctx, el, P, perfil, R);
     ctx.restore();
   };
@@ -180,6 +225,14 @@ var MO = (function () {
   function dLogo(ctx, el, P, perfil, R) {
     var claroEmCima = lum(P.fundo) < 0.3, im = R && (claroEmCima ? R.logo : R.logoEscura || R.logo), s;
     if (im && im.width) { s = Math.min(el.w / im.width, el.h / im.height); ctx.drawImage(im, el.x + (el.al === 'c' ? (el.w - im.width * s) / 2 : el.al === 'r' ? el.w - im.width * s : 0), el.y + (el.h - im.height * s) / 2, im.width * s, im.height * s); return; }
+    // com vetor: baixa = só o nome; média = nome e frase; alta = símbolo em cima do nome, como manda o manual. el.cor = numa cor só
+    var v = perfil.vetor; if (v && v.nome) {
+      var c1 = el.cor ? cor(P, el.cor) : P.fundo === P.marca ? P.texto : P.tinta, c2 = el.cor ? cor(P, el.cor) : P.texto, ps = [[v.nome, 0, c2]], alto = v.nome.h, vx = v.nome.x, vw = v.nome.w, dy = 0;
+      if (v.frase && (el.h >= 250 || el.h >= 110 && el.h < 150)) { ps.push([v.frase, v.frase.y - v.nome.y, c2]); alto = v.frase.y + v.frase.h - v.nome.y; }
+      if (v.simbolo && el.h >= 150) { dy = v.simbolo.h * 1.17; alto += dy; }
+      s = Math.min(el.w / vw, el.h / alto); var lx = el.x + (el.al === 'c' ? (el.w - vw * s) / 2 : el.al === 'r' ? el.w - vw * s : 0), ly = el.y + (el.h - alto * s) / 2;
+      ps.forEach(function (q) { dVetor(ctx, q[0], lx + (q[0].x - vx) * s, ly + (dy + q[1]) * s, s, q[2]); }); if (dy) dVetor(ctx, v.simbolo, lx + (vw - v.simbolo.w) / 2 * s, ly, s, c1); return;
+    }
     var ic = perfil.simbolo && IC[perfil.simbolo] ? perfil.simbolo : '', nome = perfil.nome || 'Sua marca', tam = el.h * 0.62, f = { fonte: 'titulo', txt: nome, caixa: 1 };
     ctx.font = fonteCss(perfil, f, tam); var w = ctx.measureText(nome.toUpperCase()).width, wi = ic ? el.h * 1.12 : 0; if (w + wi > el.w) { tam *= el.w / (w + wi); wi *= el.w / (w + wi); ctx.font = fonteCss(perfil, f, tam); w = ctx.measureText(nome.toUpperCase()).width; }
     var x = el.x + (el.al === 'c' ? (el.w - w - wi) / 2 : el.al === 'r' ? el.w - w - wi : 0); if (ic) dIcone(ctx, ic, x, el.y, wi * 0.88, el.h, P.tinta, 7.5);
@@ -189,6 +242,7 @@ var MO = (function () {
   // ---------- página ----------
   M.daPagina = function (peca, pag) { return peca.els.filter(function (e) { return peca.continuo ? e.x + e.w > pag * peca.w - 60 && e.x < (pag + 1) * peca.w + 60 : (e.p || 0) === pag; }); };
   M.pagina = function (ctx, peca, perfil, pag, esc, R) {
+    perfil = M.perfilDa(peca, perfil);
     ctx.save(); ctx.scale(esc, esc); ctx.beginPath(); ctx.rect(0, 0, peca.w, peca.h); ctx.clip();
     if (peca.continuo) ctx.translate(-pag * peca.w, 0);
     M.daPagina(peca, pag).forEach(function (e) { M.desenharEl(ctx, e, perfil, R); });
@@ -206,16 +260,16 @@ var MO = (function () {
     if (!p || typeof p !== 'object' || !(p.els instanceof Array)) return null;
     function n(v, a, b, d) { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; }
     var o = { v: 1, nome: String(p.nome || 'Modelo').slice(0, 80), tipo: String(p.tipo || 'post').slice(0, 20), w: Math.round(n(p.w, 200, 4000, 1080)), h: Math.round(n(p.h, 200, 4000, 1350)), n: Math.round(n(p.n, 1, 20, 1)), continuo: p.continuo ? 1 : 0, els: [] }, tot = o.w * (o.continuo ? o.n : 1), ok = /^(#[0-9a-f]{6}|[a-z0-9]{3,10})$/i;
-    if (p.vazado) o.vazado = 1; if (p.mm instanceof Array && p.mm.length === 2) o.mm = [n(p.mm[0], 20, 1000, 210), n(p.mm[1], 20, 1000, 297)]; if (p.porFolha) o.porFolha = Math.round(n(p.porFolha, 1, 12, 1)); if (p.grupo) o.grupo = String(p.grupo).slice(0, 40); if (p.legenda) o.legenda = String(p.legenda).slice(0, 4000); if (p.perfil) o.perfil = String(p.perfil).replace(/[^\w-]/g, '').slice(0, 60); if (p.id) o.id = String(p.id).replace(/[^\w-]/g, '').slice(0, 60); if (p.ger && typeof p.ger === 'object') o.ger = p.ger; if (p.alt) o.alt = +p.alt || 0;
+    if (p.vazado) o.vazado = 1; if (p.jogo === 'modelo' || M.jogos().some(function (q) { return q[0] === p.jogo; })) o.jogo = p.jogo; if (p.letras && M.arrumaLetras(p.letras) === p.letras) o.letras = p.letras; if (p.mm instanceof Array && p.mm.length === 2) o.mm = [n(p.mm[0], 20, 1000, 210), n(p.mm[1], 20, 1000, 297)]; if (p.porFolha) o.porFolha = Math.round(n(p.porFolha, 1, 12, 1)); if (p.grupo) o.grupo = String(p.grupo).slice(0, 40); if (p.legenda) o.legenda = String(p.legenda).slice(0, 4000); if (p.perfil) o.perfil = String(p.perfil).replace(/[^\w-]/g, '').slice(0, 60); if (p.id) o.id = String(p.id).replace(/[^\w-]/g, '').slice(0, 60); if (p.ger && typeof p.ger === 'object') o.ger = p.ger; if (p.alt) o.alt = +p.alt || 0;
     p.els.slice(0, 400).forEach(function (e) {
       if (!e || !M.TIPOS[e.k]) return; var x = { k: e.k, x: n(e.x, -tot, tot * 2, 0), y: n(e.y, -o.h, o.h * 2, 0), w: n(e.w, 2, tot * 2, 100), h: n(e.h, 2, o.h * 2, 100) }, k;
       if (!o.continuo) x.p = Math.round(n(e.p, 0, o.n - 1, 0));
-      ['tam', 'min', 'peso', 'entre', 'esp', 'rot', 'op', 'zoom', 'dx', 'dy', 'escurece', 'contorno', 'forca', 'passo', 'sem', 'traco', 'caixa', 'vazado', 'pe', 'inv', 'trava'].forEach(function (c) { if (typeof e[c] === 'number' && isFinite(e[c])) x[c] = e[c]; else if (e[c] === true) x[c] = 1; });
+      ['tam', 'min', 'peso', 'entre', 'esp', 'rot', 'op', 'zoom', 'dx', 'dy', 'escurece', 'contorno', 'forca', 'passo', 'sem', 'traco', 'caixa', 'vazado', 'pe', 'inv', 'forte', 'trava'].forEach(function (c) { if (typeof e[c] === 'number' && isFinite(e[c])) x[c] = e[c]; else if (e[c] === true) x[c] = 1; });
       ['cor', 'cor2', 'tarja', 'moldura'].forEach(function (c) { if (typeof e[c] === 'string' && ok.test(e[c])) x[c] = e[c]; }); if (e.k === 't' && typeof e.contorno === 'string' && ok.test(e.contorno)) x.contorno = e.contorno;
-      if (M.ESQ[e.e]) x.e = e.e; if (e.fonte === 'titulo') x.fonte = 'titulo'; if (/^[lcr]$/.test(e.al)) x.al = e.al; if (/^[tmb]$/.test(e.va)) x.va = e.va; if (e.dir === 'h') x.dir = 'h';
+      if (M.ESQ[e.e]) x.e = e.e; if (e.fonte === 'titulo') x.fonte = 'titulo'; if (/^[tblr]{1,4}$/.test(e.rasgo || '')) x.rasgo = e.rasgo; if (/^[lcr]$/.test(e.al)) x.al = e.al; if (/^[tmb]$/.test(e.va)) x.va = e.va; if (e.dir === 'h') x.dir = 'h';
       if (typeof e.raio === 'number') x.raio = n(e.raio, 0, 4000, 0); else if (e.raio === 'c' || e.raio === 'arco') x.raio = e.raio;
       if (e.k === 't' || e.k === 'm') x.txt = String(e.txt === undefined ? '' : e.txt).slice(0, 6000); if (e.id) x.id = String(e.id).slice(0, 30);
-      if (e.k === 'f') x.foto = /^[\w-]{1,60}$/.test(e.foto || '') ? e.foto : ''; if (e.k === 'i') { if (!IC[e.ic]) return; x.ic = e.ic; } if (e.k === 'o' && e.ics instanceof Array) x.ics = e.ics.filter(function (i) { return IC[i]; });
+      if (e.k === 'f') x.foto = /^[\w-]{1,60}$/.test(e.foto || '') ? e.foto : ''; if (e.k === 'i') { if (!IC[e.ic] && e.ic !== 'marca') return; x.ic = e.ic; } if (e.k === 'o' && e.ics instanceof Array) x.ics = e.ics.filter(function (i) { return IC[i] || i === 'marca'; });
       if (x.tam) x.tam = Math.max(6, Math.min(1200, x.tam)); if (x.op !== undefined) x.op = Math.max(0, Math.min(1, x.op)); o.els.push(x);
     });
     return o.els.length ? o : null;
@@ -259,6 +313,7 @@ var MO = (function () {
   function num(v) { return String(Math.round(v * 100) / 100); }
   // cada linha de texto da página, para a camada invisível do PDF
   M.textosDaPagina = function (peca, perfil, pag, fator) {
+    perfil = M.perfilDa(peca, perfil);
     var ctx = document.createElement('canvas').getContext('2d'), o = [], dx = peca.continuo ? pag * peca.w : 0;
     function um(el) { var a = M.ajustar(ctx, perfil, el), y = el.y + (el.va === 'm' ? (el.h - a.alt) / 2 : el.va === 'b' ? el.h - a.alt : 0); a.linhas.forEach(function (l, i) { var s = l.p.map(function (q) { return q.t; }).join(''); if (s) o.push({ t: s, x: (el.x - dx + (el.al === 'c' ? (el.w - l.w) / 2 : el.al === 'r' ? el.w - l.w : 0)) * fator, y: (y + a.tam * a.entre * (i + 0.5) + a.tam * 0.35) * fator, tam: a.tam * fator }); }); }
     M.daPagina(peca, pag).forEach(function (e) {
@@ -300,13 +355,15 @@ var MO = (function () {
   function x(s) { return String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function rels(l) { return XML + '<Relationships xmlns="' + PK + 'relationships">' + l.map(function (r, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + (r[0].indexOf('http') === 0 ? r[0] : OD + '/' + r[0]) + '" Target="' + r[1] + '"/>'; }).join('') + '</Relationships>'; }
   M.pptx = function (peca, perfil, R) {
+    perfil = M.perfilDa(peca, perfil);
+    if (perfil.estilo && perfil.estilo.textura) { var pf = {}, kk; for (kk in perfil) pf[kk] = perfil[kk]; pf.estilo = { textura: 0, borda: perfil.estilo.borda }; perfil = pf; }   // fundo liso: a cor continua editável e o arquivo, leve
     var E = peca.w > 1300 ? 12192000 / peca.w : 9525 * 0.7, arq = [], imgs = 0, slides = [], ctx = document.createElement('canvas').getContext('2d'), i, W = Math.round(peca.w * E), H = Math.round(peca.h * E), pt = E / 12700;
     function xf(e, dx) { return '<a:xfrm' + (e.rot ? ' rot="' + Math.round(((e.rot % 360) + 360) % 360 * 60000) + '"' : '') + '><a:off x="' + Math.round((e.x - dx) * E) + '" y="' + Math.round(e.y * E) + '"/><a:ext cx="' + Math.round(e.w * E) + '" cy="' + Math.round(e.h * E) + '"/></a:xfrm>'; }
     function hx(c) { return '<a:srgbClr val="' + String(c).replace('#', '') + '"/>'; }
     function caixaT(e, dx, id) {
       var P = M.paleta(perfil, e.e), a = M.ajustar(ctx, perfil, e), f = M.fonte(perfil, e.fonte), c = cor(P, e.cor || 'texto'), d = cor(P, e.cor2 || (e.cor === 'tinta' ? 'texto' : 'tinta')), t = e.caixa || f.caixa ? String(e.txt).toUpperCase() : String(e.txt);
       return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Texto ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>' + xf(e, dx) + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' + (e.tarja ? '<a:solidFill>' + hx(cor(P, e.tarja)) + '</a:solidFill>' : '<a:noFill/>') + '</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="' + (e.va === 'm' ? 'ctr' : e.va === 'b' ? 'b' : 't') + '"/><a:lstStyle/>' + t.split('\n').map(function (l) {
-        return '<a:p><a:pPr algn="' + (e.al === 'c' ? 'ctr' : e.al === 'r' ? 'r' : 'l') + '"><a:lnSpc><a:spcPct val="' + Math.round(a.entre * 84) * 1000 + '"/></a:lnSpc></a:pPr>' + pedacos(l).map(function (q) { return '<a:r><a:rPr lang="pt-BR" sz="' + Math.max(100, Math.round(a.tam * pt * 100)) + '"' + ((e.peso || f.peso) >= 600 ? ' b="1"' : '') + ' dirty="0"><a:solidFill>' + hx(q[1] ? d : c) + '</a:solidFill><a:latin typeface="' + x(f.fam) + '"/></a:rPr><a:t>' + x(q[0]) + '</a:t></a:r>'; }).join('') + '</a:p>'; }).join('') + '</p:txBody></p:sp>';
+        return '<a:p><a:pPr algn="' + (e.al === 'c' ? 'ctr' : e.al === 'r' ? 'r' : 'l') + '"><a:lnSpc><a:spcPct val="' + Math.round(a.entre * 84) * 1000 + '"/></a:lnSpc></a:pPr>' + pedacos(l).map(function (q) { return '<a:r><a:rPr lang="pt-BR" sz="' + Math.max(100, Math.round(a.tam * pt * 100)) + '"' + ((e.peso || f.peso) >= 600 || q[1] && e.forte ? ' b="1"' : '') + ' dirty="0"><a:solidFill>' + hx(q[1] && !e.forte ? d : c) + '</a:solidFill><a:latin typeface="' + x(f.fam) + '"/></a:rPr><a:t>' + x(q[0]) + '</a:t></a:r>'; }).join('') + '</a:p>'; }).join('') + '</p:txBody></p:sp>';
     }
     for (i = 0; i < peca.n; i++) (function (pg) {
       var dx = peca.continuo ? pg * peca.w : 0, corpo = '', rl = [['slideLayout', '../slideLayouts/slideLayout1.xml']], id = 2;
@@ -314,7 +371,7 @@ var MO = (function () {
         var P = M.paleta(perfil, e.e);
         if (e.k === 't') { if (String(e.txt || '').trim()) corpo += caixaT(e, dx, id++); return; }
         if (e.k === 'm') { var a = M.ajustarCardapio(ctx, perfil, e), dy = e.va === 'm' ? Math.max(0, (e.h - a.alt) / 2) : 0; a.itens.forEach(function (t) { var n = M.copia(t); n.h = t.r ? t.r.alt : t.h; delete n.r; n.e = e.e; n.x += e.x; n.y += e.y + dy; corpo += caixaT(n, dx, id++); }); return; }
-        if (e.k === 'r' && !e.contorno) { var ra = e.raio === 'c' ? 50000 : Math.min(50000, Math.round((e.raio || 0) / Math.min(e.w, e.h) * 100000)); corpo += '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Forma ' + id + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' + xf(e, dx) + (ra ? '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val ' + ra + '"/></a:avLst></a:prstGeom>' : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>') + '<a:solidFill><a:srgbClr val="' + cor(P, e.cor).replace('#', '') + '">' + (e.op !== undefined ? '<a:alpha val="' + Math.round(e.op * 100000) + '"/>' : '') + '</a:srgbClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>'; id++; return; }
+        if (e.k === 'r' && !e.contorno && !rasgoDe(e, perfil)) { var ra = e.raio === 'c' ? 50000 : Math.min(50000, Math.round((e.raio || 0) / Math.min(e.w, e.h) * 100000)); corpo += '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Forma ' + id + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' + xf(e, dx) + (ra ? '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val ' + ra + '"/></a:avLst></a:prstGeom>' : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>') + '<a:solidFill><a:srgbClr val="' + cor(P, e.cor).replace('#', '') + '">' + (e.op !== undefined ? '<a:alpha val="' + Math.round(e.op * 100000) + '"/>' : '') + '</a:srgbClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>'; id++; return; }
         // o resto: desenhado sozinho, com folga para giro, moldura e traço
         var fo = Math.ceil((e.contorno || 0) + (e.moldura ? Math.min(e.w, e.h) * 0.22 : 0) + (e.rot ? Math.abs(Math.sin(e.rot * Math.PI / 180)) * Math.max(e.w, e.h) : 0) + 4), x0 = Math.max(e.x - fo, dx - 40), y0 = Math.max(e.y - fo, -40), x1 = Math.min(e.x + e.w + fo, dx + peca.w + 40), y1 = Math.min(e.y + e.h + fo, peca.h + 40);
         if (x1 - x0 < 2 || y1 - y0 < 2) return; var c = document.createElement('canvas'); c.width = Math.ceil(x1 - x0); c.height = Math.ceil(y1 - y0); var g = c.getContext('2d'); g.translate(-x0, -y0); M.desenharEl(g, e, perfil, R);

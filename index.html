@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="versao" content="f5cf1e5ced80">
+<meta name="versao" content="40a7546d81e5">
+<meta name="ia" content="ac1fa6c7">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
-<link rel="stylesheet" href="app.css?v=f5cf1e5ced80">
+<link rel="stylesheet" href="app.css?v=40a7546d81e5">
 </head>
 <body>
 <header id="topo"></header>
@@ -26,13 +27,17 @@
 <div id="folha" class="veu"></div>
 <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 <input type="file" id="arq" hidden>
-<script src="icones.js?v=f5cf1e5ced80"></script>
-<script src="motor.js?v=f5cf1e5ced80"></script>
-<script src="desenhos.js?v=f5cf1e5ced80"></script>
-<script src="modelos.js?v=f5cf1e5ced80"></script>
-<script src="perfis.js?v=f5cf1e5ced80"></script>
-<script src="comuns.js?v=f5cf1e5ced80"></script>
-<script src="dados.js?v=f5cf1e5ced80"></script>
-<script src="app.js?v=f5cf1e5ced80"></script>
+<script src="icones.js?v=40a7546d81e5"></script>
+<script src="motor.js?v=40a7546d81e5"></script>
+<script src="desenhos.js?v=40a7546d81e5"></script>
+<script src="modelos.js?v=40a7546d81e5"></script>
+<script src="perfis.js?v=40a7546d81e5"></script>
+<script src="comuns.js?v=40a7546d81e5"></script>
+<script src="config.js?v=40a7546d81e5"></script>
+<script src="temas.js?v=40a7546d81e5"></script>
+<script src="visual.js?v=40a7546d81e5"></script>
+<script src="dados.js?v=40a7546d81e5"></script>
+<script src="nuvem.js?v=40a7546d81e5"></script>
+<script src="app.js?v=40a7546d81e5"></script>
 </body>
 </html>
