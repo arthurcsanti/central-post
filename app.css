@@ -1,6 +1,6 @@
 ﻿/* Central Post no celular. As cores de verdade vêm do tema (visual.js); as daqui só valem antes de ele entrar */
-@font-face{font-family:"Inter";src:url(fontes/Inter.woff2?v=40a7546d81e5) format("woff2");font-weight:100 900;font-style:normal;font-display:block}
-@font-face{font-family:"Caveat";src:url(fontes/Caveat.woff?v=40a7546d81e5) format("woff");font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:"Inter";src:url(fontes/Inter.woff2?v=10d2c7f7549f) format("woff2");font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:"Caveat";src:url(fontes/Caveat.woff?v=10d2c7f7549f) format("woff");font-weight:100 900;font-style:normal;font-display:block}
 :root{--bg:#F6F4F9;--sf:#FFFFFF;--side:#FFFFFF;--sf2:#F0EDF5;--bd:#DCD7E4;--bd2:#8F889B;--tx:#1F1A27;--tx2:#554E60;--pri:#912CDD;--priOn:#FFFFFF;--priInk:#7A1FBF;--avi:#FCF1D9;--aviInk:#7A4F00;--err:#A11D28;--errS:#FBE6E7;color-scheme:light;--topo:calc(52px + env(safe-area-inset-top));--pe:calc(58px + env(safe-area-inset-bottom));--previa:28vh}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}

@@ -81,7 +81,8 @@ var MO = (function () {
     }
     return { linhas: r.linhas, tam: tam, entre: entre, alt: alt, esp: esp, passou: r.larga || alt > el.h + tam * 0.25 };
   };
-  function escreve(ctx, t, x, y, esp) { var i; if (!esp) { ctx.fillText(t, x, y); return; } for (i = 0; i < t.length; i++) { ctx.fillText(t.charAt(i), x, y); x += ctx.measureText(t.charAt(i)).width + esp; } }
+  // letra a letra, no mesmo lugar em que a palavra inteira a poria: somar as letras soltas invade o espaço seguinte
+  function escreve(ctx, t, x, y, esp) { var i; if (!esp) { ctx.fillText(t, x, y); return; } for (i = 0; i < t.length; i++) ctx.fillText(t.charAt(i), x + (i ? ctx.measureText(t.slice(0, i)).width : 0) + esp * i, y); }
   function dTexto(ctx, el, P, perfil) {
     if (!String(el.txt || '').trim()) return;
     var a = M.ajustar(ctx, perfil, el), y = el.y, i, j, l, x, c = cor(P, el.cor || 'texto'), d = cor(P, el.cor2 || (el.cor === 'tinta' ? 'texto' : 'tinta')), f1 = ctx.font, f2 = el.forte ? forteCss(perfil, el, a.tam) : ''; if (f2) d = c;
@@ -181,7 +182,7 @@ var MO = (function () {
     var v = perfil.vetor && perfil.vetor.simbolo, s; if (v && (nome === 'marca' || nome === perfil.simbolo)) { s = Math.min(w / v.w, h / v.h); dVetor(ctx, v, x + (w - v.w * s) / 2, y + (h - v.h * s) / 2, s, c); return; }
     dIcone(ctx, nome === 'marca' ? perfil.simbolo || perfil.icones && perfil.icones[0] || 'estrela' : nome, x, y, w, h, c, esp);
   }
-  function dFoto(ctx, el, P, R, perfil) {
+  function dFoto(ctx, el, P, R, perfil, semCam) {
     var rg = rasgoDe(el, perfil), im = el.foto && R && R.fotos && R.fotos[el.foto], w = el.w, h = el.h, m = Math.min(w, h);
     ctx.save(); if (el.moldura) { ctx.fillStyle = cor(P, el.moldura); var b = m * 0.045; caixa(ctx, el.x - b, el.y - b, w + 2 * b, h + (el.pe ? m * 0.2 : 2 * b), 4); ctx.fill(); }
     if (el.raio === 'c') caixa(ctx, el.x, el.y, w, h, m / 2); else if (el.raio === 'arco') caixa(ctx, el.x, el.y, w, h, [m / 2, m / 2, 0, 0]); else caixa(ctx, el.x, el.y, w, h, el.raio || 0, rg);
@@ -191,21 +192,24 @@ var MO = (function () {
       ctx.drawImage(im, el.x + (w - iw) / 2 + (el.dx || 0) * (iw - w) / 2, el.y + (h - ih) / 2 + (el.dy || 0) * (ih - h) / 2, iw, ih);
     } else {
       var g = ctx.createLinearGradient(el.x, el.y, el.x + w * 0.4, el.y + h); g.addColorStop(0, M.mistura(P.escuro, P.claro, 0.2)); g.addColorStop(1, M.mistura(P.escuro, P.marca, 0.42)); ctx.fillStyle = g; ctx.fillRect(el.x, el.y, w, h);
-      var q = Math.min(m * 0.22, 150); ctx.globalAlpha *= 0.5; dIcone(ctx, 'camera', el.x + (w - q) / 2, el.y + (h - q) / 2, q, q, P.claro); ctx.globalAlpha /= 0.5;
+      var q = lado(m); if (!semCam) { ctx.globalAlpha *= 0.5; dIcone(ctx, 'camera', el.x + (w - q) / 2, el.y + (h - q) / 2, q, q, P.claro); ctx.globalAlpha /= 0.5; }
     }
     if (el.escurece) { ctx.fillStyle = 'rgba(0,0,0,' + el.escurece + ')'; ctx.fillRect(el.x, el.y, w, h); }
     ctx.restore();
   }
+  function lado(m) { return Math.min(m * 0.22, 150); }
+  // a câmera do lugar vazio some quando outra parte passa por cima dela (foto de fundo com texto)
+  M.cameraCoberta = function (els, i) { var f = els[i], q = lado(Math.min(f.w, f.h)) / 2 + 12, cx = f.x + f.w / 2, cy = f.y + f.h / 2; return els.slice(i + 1).some(function (e) { return /^[tmilfrb]$/.test(e.k) && !(/^[tm]$/.test(e.k) && !e.txt) && e.x < cx + q && e.x + e.w > cx - q && e.y < cy + q && e.y + e.h > cy - q; }); };
   function rgba(c, a) { var h = hex(c) || [0, 0, 0]; return 'rgba(' + h.join(',') + ',' + a + ')'; }
 
   // ---------- um elemento ----------
-  M.desenharEl = function (ctx, el, perfil, R) {
+  M.desenharEl = function (ctx, el, perfil, R, semCam) {
     var P = M.paleta(perfil, el.e), g, i, j, c;
     ctx.save(); if (el.op !== undefined) ctx.globalAlpha = el.op;
     if (el.rot) { ctx.translate(el.x + el.w / 2, el.y + el.h / 2); ctx.rotate(el.rot * Math.PI / 180); ctx.translate(-el.x - el.w / 2, -el.y - el.h / 2); }
     if (el.k === 't') dTexto(ctx, el, P, perfil);
     else if (el.k === 'm') dCardapio(ctx, el, P, perfil);
-    else if (el.k === 'f') dFoto(ctx, el, P, R, perfil);
+    else if (el.k === 'f') dFoto(ctx, el, P, R, perfil, semCam);
     else if (el.k === 'r') {
       caixa(ctx, el.x, el.y, el.w, el.h, el.raio === 'c' ? 1e5 : el.raio || 0, rasgoDe(el, perfil));
       if (el.contorno) { ctx.lineWidth = el.contorno; ctx.strokeStyle = cor(P, el.cor); if (el.traco) ctx.setLineDash([el.traco, el.traco]); ctx.stroke(); } else { ctx.fillStyle = cor(P, el.cor); ctx.fill(); if (el.trava && el.op === undefined && perfil.estilo && perfil.estilo.textura) { if (el.rasgo || el.rot) ctx.clip(); dTextura(ctx, el, P); } }
@@ -245,7 +249,7 @@ var MO = (function () {
     perfil = M.perfilDa(peca, perfil);
     ctx.save(); ctx.scale(esc, esc); ctx.beginPath(); ctx.rect(0, 0, peca.w, peca.h); ctx.clip();
     if (peca.continuo) ctx.translate(-pag * peca.w, 0);
-    M.daPagina(peca, pag).forEach(function (e) { M.desenharEl(ctx, e, perfil, R); });
+    M.daPagina(peca, pag).forEach(function (e, i, l) { M.desenharEl(ctx, e, perfil, R, e.k === 'f' && !e.foto && M.cameraCoberta(l, i)); });
     ctx.restore();
   };
   M.canvas = function (peca, perfil, pag, esc, R) { var c = document.createElement('canvas'); c.width = Math.round(peca.w * esc); c.height = Math.round(peca.h * esc); M.pagina(c.getContext('2d'), peca, perfil, pag, esc, R); return c; };
