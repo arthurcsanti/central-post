@@ -1,8 +1,8 @@
 ﻿// Central Post - catálogo de modelos e montagem de carrossel. Serve no computador e no celular (não fala com a tela).
-// Linha do catálogo: [desenho, esquema (e escuro, c claro, m cor da marca, p neutro, k papel), grupo, nome, linha de cima, título, apoio, {mais textos, r: 1 = só restaurante}]
+// Linha do catálogo: [desenho, esquema (e escuro, c claro, m cor da marca, p neutro, k papel), grupo, nome, linha de cima, título, apoio, {mais textos, r: 1 = só restaurante, fmt: formato}]
 var CAT = (function () {
   var C = {}, DS = typeof DZ !== 'undefined' ? DZ : require('./desenhos.js'), E = { e: 'escuro', c: 'claro', m: 'marca', p: 'painel', k: 'papel' };
-  C.FORMATOS = { post: ['Post 4:5', 1080, 1350], quadrado: ['Quadrado', 1080, 1080], story: ['Story e Reels', 1080, 1920] };
+  C.FORMATOS = { post: ['Post 4:5', 1080, 1350], retrato: ['Retrato 3:4', 1080, 1440], quadrado: ['Quadrado', 1080, 1080], story: ['Story e Reels', 1080, 1920] };
   C.TIPOS = [['post', 'Posts'], ['carrossel', 'Carrossel'], ['continuo', 'Carrossel contínuo'], ['story', 'Stories'], ['video', 'Títulos para vídeo'], ['capa', 'Capas e ícones'], ['cardapio', 'Cardápio de evento'], ['pdf', 'Material em PDF'], ['slide', 'Apresentação']];
 
   var POST = [
@@ -107,7 +107,23 @@ var CAT = (function () {
     ['finoduo', 'e', 'Com foto', 'Prato e vinho', 'Harmonização', 'Prato e *vinho*', 'Nome do prato com nome do vinho', { r: 1 }],
     ['fotocardapio', 'e', 'Com foto', 'Cardápio com foto', '', 'Para *compartilhar*', '', { r: 1, c: 'Nome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00\nNome do prato | o que vem nele | R$ 00' }],
     ['fotocardapio', 'c', 'Com foto', 'Menu do almoço', '', 'Almoço de *hoje*', '', { r: 1, c: '# Entrada\nNome | R$ 00\n# Principal\nNome | acompanhamento | R$ 00\n# Sobremesa\nNome | R$ 00' }],
-    ['finolado', 'e', 'Com foto', 'Corte em detalhe', 'O corte', 'Nome do *corte*', 'De onde vem, como é preparado e o que combina com ele.', { r: 1 }]
+    ['finolado', 'e', 'Com foto', 'Corte em detalhe', 'O corte', 'Nome do *corte*', 'De onde vem, como é preparado e o que combina com ele.', { r: 1 }],
+    // cara nova: foto quente, carvão e papel, letra fina e símbolo pequeno
+    ['zprato', 'e', 'Cara nova', 'Prato na foto inteira', '', 'Nome do prato.', 'o que vem nele, em uma ou duas linhas.', { n: '00', fmt: 'retrato' }],
+    ['zmenu', 'e', 'Cara nova', 'Menu no carvão', '', 'Nome da parte\ndo menu.', '', { fmt: 'retrato', a: 'Menu  |  dias  |  00h às 00h', l: ['Nome do prato | O que vem nele, em uma ou duas linhas curtas. | 00', 'Nome do prato | O que vem nele, em uma ou duas linhas curtas. | 00', 'Nome do prato | O que vem nele, em uma ou duas linhas curtas. | 00', 'Nome do prato | O que vem nele, em uma ou duas linhas curtas. | 00'] }],
+    ['zcapa', 'e', 'Cara nova', 'Capa com assinatura', 'Linha de cima', 'Nome', 'Dias  |  00h às 00h', { fmt: 'retrato' }],
+    ['zduvidacapa', 'e', 'Cara nova', 'Capa de dúvidas', '', '5 principais *dúvidas* sobre a *casa.*', '', { fmt: 'retrato' }],
+    ['zduvida', 'm', 'Cara nova', 'Dúvida, foto à esquerda', '', 'Tem opção *sem carne?*', 'Responda aqui em duas ou três linhas curtas.', { fmt: 'retrato' }],
+    ['zduvidaprato', 'm', 'Cara nova', 'Dúvida com o prato', '', 'Tem opção *sem carne?*', 'Responda aqui em duas ou três linhas curtas.', { fmt: 'retrato' }],
+    ['zduvidaesq', 'm', 'Cara nova', 'Dúvida, foto à direita', '', 'Como funciona o *acesso?*', 'Responda aqui em duas ou três linhas curtas.', { fmt: 'retrato' }],
+    ['zevento', 'e', 'Cara nova', 'Evento com foto recortada', '', 'Nome da noite', '', { fmt: 'retrato', a: '00 de mês  |  00h' }],
+    ['zprograma', 'e', 'Cara nova', 'Programa da noite', '', 'O que te espera', '', { fmt: 'retrato', l: ['Primeiro momento', 'Segundo momento', 'Terceiro momento', 'Quarto momento', 'Quinto momento', 'Sexto momento'] }],
+    ['ztres', 'e', 'Cara nova', 'Três etapas', 'Linha de cima', 'Três etapas', '', { fmt: 'retrato', l: ['Entrada', 'Principal', 'Sobremesa'] }],
+    ['zpapelcapa', 'k', 'Cara nova', 'Menu de festa, capa', 'Data 0000', 'Menu de\nfesta', 'Arraste para ver o menu', { fmt: 'post' }],
+    ['zpapelitens', 'k', 'Cara nova', 'Menu de festa, itens', '', 'Nome da parte', '*Em formato de ilha*, à vontade', { fmt: 'post', l: ['Nome do prato', 'Nome do prato com o acompanhamento', 'Nome do prato', 'Nome do prato com o molho da casa', 'Nome do prato', 'Nome do prato', 'Nome do prato com o acompanhamento', 'Nome do prato', 'Nome do prato'] }],
+    ['zfrase', 'e', 'Cara nova', 'Frase sobre a foto', '', 'Primeira frase curta.\nSegunda frase curta.', '', { fmt: 'retrato' }],
+    ['zpreco', 'e', 'Cara nova', 'Noite com preço', '', 'Noite aberta', 'Com *música* ao vivo, *00/00*', { fmt: 'retrato', n: 'R$ 00' }],
+    ['zbloco', 'm', 'Cara nova', 'Foto e bloco de cor', '', 'Uma frase calma, com a parte que importa *em negrito.*', '', { fmt: 'retrato' }]
   ];
 
   var STORY = [
@@ -213,7 +229,9 @@ var CAT = (function () {
     ['finolado', 'e', 'Datas', 'Dia dos Pais', 'Dia dos Pais', 'À mesa com *ele*', 'Reserve com antecedência.'],
     ['finoconvite', 'e', 'Datas', 'Dia dos Namorados', '12 de junho', 'Só vocês *dois*', 'Reserve pelo link da bio.', { a: 'A partir das 00h' }],
     ['finofoto', 'e', 'Datas', 'Aniversário da casa', 'Aniversário', '00 anos de *casa*', 'Obrigado a quem fez parte.'],
-    ['finojanela', 'e', 'Datas', 'Aniversário de alguém', 'Hoje', 'Parabéns, *nome*', 'Uma linha com carinho.']
+    ['finojanela', 'e', 'Datas', 'Aniversário de alguém', 'Hoje', 'Parabéns, *nome*', 'Uma linha com carinho.'],
+    // cara nova: foto quente, carvão e papel, letra fina e símbolo pequeno
+    ['zreel', 'e', 'Cara nova', 'Capa de Reels com data', '', 'Nome da noite', 'Uma linha que convida, sem pressa.', { a: '00 de mês  |  00h' }]
   ];
 
   // carrossel: capa, meio e fim. Cada página: [desenho, esquema, textos]
@@ -311,12 +329,12 @@ var CAT = (function () {
   function cp(o) { return JSON.parse(JSON.stringify(o)); }
   function limpa(els, esq, pag) { return els.map(function (e) { e = cp(e); ['x', 'y', 'w', 'h', 'tam'].forEach(function (k) { if (e[k] !== undefined) e[k] = Math.round(e[k] * 10) / 10; }); if (!e.e) e.e = esq; if (pag !== undefined) e.p = pag; return e; }).filter(function (e) { return e.k !== 't' || e.txt !== '' || e.id === 'apoio' || e.id === 'olho'; }); }
   function peca(nome, tipo, w, h, n, els, x) { var o = { v: 1, nome: nome, tipo: tipo, w: w, h: h, n: n, continuo: 0, els: els }, k; for (k in x || {}) o[k] = x[k]; return o; }
-  function desenha(tab, nome, w, h, story, t) { var f = tab[nome]; if (!f) throw new Error('desenho ' + nome); var r = f(DS.area(w, h, story), t); return tab === DS.lista ? DS.legivel(r) : r; }
+  function desenha(tab, nome, w, h, story, t) { var f = tab[nome]; if (!f) throw new Error('desenho ' + nome); var r = f(DS.area(w, h, story), t); return tab === DS.lista && nome.charAt(0) !== 'z' ? DS.legivel(r) : r; }   // z = cara nova: a letra já sai no tamanho certo
   C.paginas = function (nome, tipo, w, h, pgs, story) { var els = []; pgs.forEach(function (g, i) { els = els.concat(limpa(desenha(DS.lista, g[0], w, h, story, g[2]), E[g[1]] || g[1], i)); }); return peca(nome, tipo, w, h, pgs.length, els); };
 
   // carrossel contínuo: uma tela só, larga; o texto fica dentro de cada página e as fotos atravessam o corte. nf = quantas fotos
   C.continuo = function (nome, estilo, esq, textos, nf, w, h) {
-    w = w || 1080; h = h || 1350; var n = textos.length, tot = n * w, X = 84, L = w - 2 * X, els = [], i, r = h / 1350, y0 = h > 1700 ? 130 : 0, T = DS.TI, F = DS.F, R = DS.R;
+    w = w || C.FORMATOS.post[1]; h = h || C.FORMATOS.post[2]; var n = textos.length, tot = n * w, X = 84, L = w - 2 * X, els = [], i, r = h / 1350, y0 = h > 1700 ? 130 : 0, T = DS.TI, F = DS.F, R = DS.R;
     function g(v) { return v * r; } function cor2(c, a) { return { k: 'b', x: -20, y: c, w: tot + 40, h: a, cor: 'destaque', sem: 5 }; }
     if (nf === undefined) nf = estilo === 'palavra' || estilo === 'onda' ? Math.max(1, n - 1) : n - 1; nf = Math.max(1, nf);
     els.push(R(0, 0, tot, h, 'fundo', { trava: 1 }));
@@ -387,12 +405,16 @@ var CAT = (function () {
     return C.preencher(peca('Manual da marca', 'pdf', W, H, 5, els, { mm: [210, 297] }), pf);
   };
 
+  // uma linha do catálogo no formato pedido: [nome, largura, altura]
+  C.umModelo = function (m, tipo, f, st) { var x = m[7] || {}, t = { o: m[4], t: m[5], s: m[6] }, k; for (k in x) t[k] = x[k]; return peca(m[3], tipo, f[1], f[2], 1, limpa(desenha(DS.lista, m[0], f[1], f[2], st, t), E[m[1]], 0)); };
+
   // ---------- lista completa ----------
   C.todos = function (perfil) {
     var o = [], rest = !perfil || perfil.ramo === 'restaurante'; function por(id, tipo, grupo, nome, fn, r) { if (r && !rest) return; o.push({ id: id, tipo: tipo, grupo: grupo, nome: nome, criar: fn }); }
-    function simples(l, tipo, w, h, st) { l.forEach(function (m, i) { var x = m[7] || {}; por(tipo + i, tipo, m[2], m[3], function () { var t = { o: m[4], t: m[5], s: m[6] }, k; for (k in x) t[k] = x[k]; return peca(m[3], tipo, w, h, 1, limpa(desenha(DS.lista, m[0], w, h, st, t), E[m[1]], 0)); }, x.r); }); }
-    simples(POST, 'post', 1080, 1350, 0);
-    CARR.forEach(function (m, i) { por('carr' + i, 'carrossel', 'Carrossel', m[0], function () { return C.paginas(m[0], 'carrossel', 1080, 1350, m[1], 0); }, m[2]); });
+    function simples(l, tipo, w, h, st) { l.forEach(function (m, i) { var x = m[7] || {}; por(tipo + i, tipo, m[2], m[3], function () { return C.umModelo(m, tipo, x.fmt ? C.FORMATOS[x.fmt] : [0, w, h], st); }, x.r); }); }
+    var PT = C.FORMATOS.post;
+    simples(POST, 'post', PT[1], PT[2], 0);
+    CARR.forEach(function (m, i) { por('carr' + i, 'carrossel', 'Carrossel', m[0], function () { return C.paginas(m[0], 'carrossel', PT[1], PT[2], m[1], 0); }, m[2]); });
     CONT.forEach(function (m, i) { por('cont' + i, 'continuo', 'Carrossel contínuo', m[0], function () { return C.continuo(m[0], m[1], m[2], m[3]); }); });
     simples(STORY, 'story', 1080, 1920, 1);
     VIDEO.forEach(function (m, i) { por('video' + i, 'video', 'Títulos para vídeo', m[2], function () { return peca(m[2], 'video', 1080, 1920, 1, limpa(desenha(DS.video, m[0], 1080, 1920, 1, { t: m[3], s: m[4] }), E[m[1]], 0), { vazado: 1 }); }); });

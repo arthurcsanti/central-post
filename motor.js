@@ -13,20 +13,26 @@ var MO = (function () {
   M.contraste = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   // entre escura (a) e clara (b), a que se lê melhor; quase empatadas, fica a clara, como em letra branca sobre vermelho
   function melhor(fundo, a, b) { return M.contraste(fundo, a) * 0.9 > M.contraste(fundo, b) ? a : b; }
+  // sempre a clara da marca, mesmo que a escura se lesse um pouco melhor; só desiste quando ela some no fundo
+  function clara(fundo, cl, senao) { return M.contraste(cl, fundo) >= 2.4 ? cl : senao; }
   // os papéis de cor mudam com o esquema; o desenho nunca usa cor fixa
   M.paleta = function (perfil, esq) {
     var c = perfil && perfil.cores || {}, e = c.escuro || '#151515', cl = c.claro || '#F5F2EF', d = c.destaque || '#F05252', p = {};
+    // marca com cores de papel próprias: letra clara no destaque em todos os modelos, não só nos novos
+    var letra = function (f) { var m = melhor(f, e, cl); return c.papel ? clara(f, cl, m) : m; };
     var jg = String(perfil && perfil.jogo || '').split('.');
-    if (jg.length === 2 && NCOR[jg[0]] && NCOR[jg[1]] && jg[0] !== jg[1]) { var q = { escuro: e, claro: cl, destaque: d, apoio: c.apoio || '#D9C39A' }; p = { fundo: q[jg[0]], destaque: q[jg[1]] }; p.texto = melhor(p.fundo, e, cl); if (esq === 'painel') p.fundo = M.mistura(p.fundo, p.texto, 0.09); if (esq !== 'papel') esq = esq === 'painel' ? esq : 'jogo'; else esq = 'jogo'; }
+    if (jg.length === 2 && NCOR[jg[0]] && NCOR[jg[1]] && jg[0] !== jg[1]) { var q = { escuro: e, claro: cl, destaque: d, apoio: c.apoio || '#D9C39A' }; p = { fundo: q[jg[0]], destaque: q[jg[1]] }; p.texto = letra(p.fundo); if (esq === 'painel') p.fundo = M.mistura(p.fundo, p.texto, 0.09); if (esq !== 'papel') esq = esq === 'painel' ? esq : 'jogo'; else esq = 'jogo'; }
     else if (esq === 'claro') p = { fundo: cl, texto: e, destaque: d };
-    else if (esq === 'marca') { p = { fundo: d, texto: melhor(d, e, cl) }; p.destaque = p.texto === e ? cl : e; if (M.contraste(p.destaque, d) < 2.2) p.destaque = p.texto; }
+    else if (esq === 'marca') { p = { fundo: d, texto: letra(d) }; p.destaque = p.texto === e ? cl : e; if (M.contraste(p.destaque, d) < 2.2) p.destaque = p.texto; }
     else if (esq === 'painel') p = { fundo: M.mistura(e, cl, 0.09), texto: cl, destaque: d };
-    else if (esq === 'papel') p = { fundo: M.mistura(cl, c.apoio || '#D9C39A', 0.34), texto: M.mistura(e, c.apoio || '#D9C39A', 0.2), destaque: d };
+    else if (esq === 'papel') p = { fundo: c.papel || M.mistura(cl, c.apoio || '#D9C39A', 0.34), texto: c.tinta || M.mistura(e, c.apoio || '#D9C39A', 0.2), destaque: d };
     else p = { fundo: e, texto: cl, destaque: d };
-    p.painel = M.mistura(p.fundo, p.texto, esq === 'marca' ? 0.14 : 0.08); if (esq === 'papel') p.painel = M.mistura(p.fundo, c.apoio || '#D9C39A', 0.5);
+    p.painel = M.mistura(p.fundo, p.texto, esq === 'marca' ? 0.14 : 0.08); if (esq === 'papel') p.painel = c.faixa || M.mistura(p.fundo, c.apoio || '#D9C39A', 0.5);
     p.apoio = M.mistura(p.texto, p.fundo, esq === 'marca' ? 0.08 : 0.28);
-    p.linha = M.mistura(p.fundo, p.texto, 0.28);
-    p.sobre = melhor(p.destaque, e, cl); p.marca = d; p.claro = cl; p.escuro = e; p.apoio2 = c.apoio || '#FFD166';
+    p.linha = esq === 'papel' && c.linha || M.mistura(p.fundo, p.texto, 0.28);
+    // faixa: a pincelada larga do fundo, quase sem contraste. No papel é a cor de papel mais escura; no escuro, um tom acima
+    p.faixa = esq === 'papel' ? p.painel : p.fundo === e && c.faixaEscura || M.mistura(p.fundo, p.texto, 0.045);
+    p.sobre = letra(p.destaque); p.sobreclaro = clara(p.destaque, cl, p.sobre); p.fundoclaro = clara(p.fundo, cl, p.texto); p.marca = d; p.claro = cl; p.escuro = e; p.apoio2 = c.apoio || '#FFD166';
     p.tinta = M.contraste(p.destaque, p.fundo) >= 3 ? p.destaque : p.texto;   // destaque que dá para ler em cima do fundo
     return p;
   };
@@ -48,8 +54,8 @@ var MO = (function () {
   // a peça pode ter as próprias cores e letras; 'modelo' = as do desenho, mesmo que a marca tenha uma combinação fixa
   M.perfilDa = function (peca, perfil) { if (!peca || !perfil || !peca.jogo && !peca.letras) return perfil; var o = {}, k; for (k in perfil) o[k] = perfil[k]; if (peca.jogo) o.jogo = peca.jogo === 'modelo' ? '' : peca.jogo; if (peca.letras) o.letras = peca.letras; return o; };
   function fonteCss(perfil, el, tam) { var f = M.fonte(perfil, el.fonte); return (el.peso || f.peso) + ' ' + tam + 'px "' + f.fam.replace(/"/g, '') + '", ' + (f.reserva ? '"' + f.reserva.replace(/"/g, '') + '", ' : '') + 'Inter, "Segoe UI", Arial, sans-serif'; }
-  // forte: a palavra entre asteriscos sai em negrito, na mesma cor
-  function forteCss(perfil, el, tam) { return fonteCss(perfil, { fonte: el.fonte, peso: 800 }, tam); }
+  // forte: a palavra entre asteriscos sai em negrito, na mesma cor. 1 = peso 800; número maior = o próprio peso (700)
+  function forteCss(perfil, el, tam) { return fonteCss(perfil, { fonte: el.fonte, peso: el.forte > 1 ? el.forte : 800 }, tam); }
   // *palavra* sai na cor de destaque
   function pedacos(txt) { var o = [], on = false, i, l = String(txt).split(/(\*)/); for (i = 0; i < l.length; i++) { if (l[i] === '*') on = !on; else if (l[i]) o.push([l[i], on]); } return o; }
   M.semMarca = function (t) { return String(t || '').replace(/\*/g, ''); };
@@ -61,7 +67,7 @@ var MO = (function () {
       w = palavras(pars[i]); atual = []; lg = 0;
       for (j = 0; j < w.length; j++) {
         if (f2) ctx.font = w[j].d ? f2 : f1; x = medir(ctx, w[j].t, esp);
-        if (w[j].e) { if (atual.length) { atual.push({ t: ' ', d: w[j].d, w: medir(ctx, ' ', esp), e: 1 }); lg += atual[atual.length - 1].w; } continue; }
+        if (w[j].e) { if (atual.length) { atual.push({ t: ' ', d: w[j].d, w: medir(ctx, esp ? w[j].t.slice(0, 4) : ' ', esp), e: 1 }); lg += atual[atual.length - 1].w; } continue; }
         junto = x; if (junto > larg + 0.5) larga = true;
         if (atual.length && lg + x > larg + 0.5 && atual[atual.length - 1].e) { while (atual.length && atual[atual.length - 1].e) lg -= atual.pop().w; li.push({ p: atual, w: lg }); atual = []; lg = 0; }
         atual.push({ t: w[j].t, d: w[j].d, w: x }); lg += x;
@@ -73,7 +79,7 @@ var MO = (function () {
   }
   // diminui a letra até caber na caixa; passou = nem no tamanho mínimo coube
   M.ajustar = function (ctx, perfil, el) {
-    var f = M.fonte(perfil, el.fonte), txt = el.caixa || f.caixa ? String(el.txt || '').toUpperCase() : String(el.txt || ''), tam = (el.tam || 40) * f.escala, min = Math.max(el.min || 0, tam * 0.42), entre = el.entre || (el.fonte === 'titulo' ? 1.06 : 1.36), r, alt, esp;
+    var f = M.fonte(perfil, el.fonte), txt = el.caixa || f.caixa ? String(el.txt || '').toUpperCase() : String(el.txt || ''), tam = (el.tam || 40) * (el.px ? 1 : f.escala), min = Math.max(el.min || 0, tam * 0.42), entre = el.entre || (el.fonte === 'titulo' ? 1.06 : 1.36), r, alt, esp;
     for (;;) {
       ctx.font = fonteCss(perfil, el, tam); esp = ((el.esp || 0) + f.esp) * tam; r = quebrar(ctx, txt, el.w, esp, ctx.font, el.forte ? forteCss(perfil, el, tam) : ''); alt = r.linhas.length * tam * entre;
       if ((!r.larga && alt <= el.h + 1) || tam <= min) break;
@@ -135,27 +141,28 @@ var MO = (function () {
   // ---------- formas ----------
   function rasgada(perfil) { return !!(perfil && perfil.estilo && perfil.estilo.borda === 'rasgada'); }
   // lados rasgados como papel (t cima, r direita, b baixo, l esquerda); o mesmo lugar rasga sempre igual, para o contínuo emendar
-  function rasga(ctx, x, y, w, h, lados) {
+  // passo = tamanho de cada dente; sem ele, dentes curtos
+  function rasga(ctx, x, y, w, h, lados, passo) {
     var r = sorte(Math.round(Math.abs(x) * 7 + Math.abs(y) * 3 + w + h) % 9973 + 1), a = Math.max(3, Math.min(Math.min(w, h) * 0.07, 24));
-    function lado(x0, y0, x1, y1, nx, ny, on) { if (!on) { ctx.lineTo(x1, y1); return; } var n = Math.max(6, Math.round((Math.abs(x1 - x0) + Math.abs(y1 - y0)) / (a * 0.9 + 3))), d = 0.5, i, f; for (i = 1; i <= n; i++) { d = Math.max(0, Math.min(1, d + (r() - 0.5) * 0.8)); f = i === n ? 0 : (d * 0.75 + r() * 0.25) * a; ctx.lineTo(x0 + (x1 - x0) * i / n + nx * f, y0 + (y1 - y0) * i / n + ny * f); } }
+    function lado(x0, y0, x1, y1, nx, ny, on) { if (!on) { ctx.lineTo(x1, y1); return; } var n = Math.max(6, Math.round((Math.abs(x1 - x0) + Math.abs(y1 - y0)) / (passo || a * 0.9 + 3))), d = 0.5, i, f; for (i = 1; i <= n; i++) { d = Math.max(0, Math.min(1, d + (r() - 0.5) * 0.8)); f = i === n ? 0 : (d * 0.75 + r() * 0.25) * a; ctx.lineTo(x0 + (x1 - x0) * i / n + nx * f, y0 + (y1 - y0) * i / n + ny * f); } }
     function tem(l) { return lados.indexOf(l) >= 0; }
     ctx.beginPath(); ctx.moveTo(x, y); lado(x, y, x + w, y, 0, 1, tem('t')); lado(x + w, y, x + w, y + h, -1, 0, tem('r')); lado(x + w, y + h, x, y + h, 0, -1, tem('b')); lado(x, y + h, x, y, 1, 0, tem('l')); ctx.closePath();
   }
   // na marca de borda rasgada, canto arredondado e botão comprido viram papel rasgado; círculo e arco continuam
   function rasgoDe(el, perfil) { if (el.rasgo) return el.rasgo; if (!rasgada(perfil) || el.contorno) return ''; return typeof el.raio === 'number' && el.raio > 0 || el.raio === 'c' && el.w > el.h * 2 ? 'tblr' : ''; }
-  // textura do fundo: mancha e grão, feita uma vez e repetida sem emenda. escuro = parede queimada, claro = papel
+  // textura do fundo: mancha e grão, feita uma vez e repetida sem emenda. escuro = parede queimada, claro = papel, grao = papel sem mancha
   var TEX = {};
   function textura(tipo) {
     if (TEX[tipo] !== undefined) return TEX[tipo]; TEX[tipo] = null;
     var W = 432, H = 540, c = document.createElement('canvas'), g, im, r = sorte(tipo === 'escuro' ? 31 : 77), oit = tipo === 'escuro' ? [[5, 0.3], [14, 0.28], [36, 0.24], [108, 0.18]] : [[3, 0.3], [18, 0.25], [54, 0.25], [108, 0.2]], i, x, y, k; c.width = W; c.height = H; g = c.getContext('2d'); if (!g.createImageData) return null;
     oit = oit.map(function (o) { var t = [], n = o[0] * o[0]; for (i = 0; i < n; i++) t.push(r()); return { n: o[0], p: o[1], t: t }; }); im = g.createImageData(W, H);
     function v(o, fx, fy) { var a = fx * o.n, b = fy * o.n, x0 = Math.floor(a), y0 = Math.floor(b), u = a - x0, w = b - y0, x1 = (x0 + 1) % o.n, y1 = (y0 + 1) % o.n; u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w); return (o.t[y0 * o.n + x0] * (1 - u) + o.t[y0 * o.n + x1] * u) * (1 - w) + (o.t[y1 * o.n + x0] * (1 - u) + o.t[y1 * o.n + x1] * u) * w; }
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var s = 0; for (k = 0; k < oit.length; k++) s += v(oit[k], x / W, y / H) * oit[k].p; s = (s - 0.5) * 2.4 + (Math.random() - 0.5) * (tipo === 'escuro' ? 0.22 : 0.5); i = (y * W + x) * 4; if (tipo === 'escuro') { im.data[i] = s > 0 ? 176 : 0; im.data[i + 1] = s > 0 ? 138 : 0; im.data[i + 2] = s > 0 ? 118 : 0; im.data[i + 3] = Math.min(150, s > 0 ? s * 62 : -s * 130); } else { im.data[i] = s > 0 ? 92 : 255; im.data[i + 1] = s > 0 ? 66 : 255; im.data[i + 2] = s > 0 ? 38 : 255; im.data[i + 3] = Math.min(80, Math.abs(s) * 34); } }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var s = 0.5; if (tipo !== 'grao') for (s = 0, k = 0; k < oit.length; k++) s += v(oit[k], x / W, y / H) * oit[k].p; s = (s - 0.5) * 2.4 + (tipo === 'grao' ? (Math.random() - 0.5) * 0.9 : 0) + (Math.random() - 0.5) * (tipo === 'escuro' ? 0.22 : 0.5); i = (y * W + x) * 4; if (tipo === 'escuro') { im.data[i] = s > 0 ? 176 : 0; im.data[i + 1] = s > 0 ? 138 : 0; im.data[i + 2] = s > 0 ? 118 : 0; im.data[i + 3] = Math.min(150, s > 0 ? s * 62 : -s * 130); } else { im.data[i] = s > 0 ? 92 : 255; im.data[i + 1] = s > 0 ? 66 : 255; im.data[i + 2] = s > 0 ? 38 : 255; im.data[i + 3] = Math.min(80, Math.abs(s) * 34); } }
     g.putImageData(im, 0, 0); return (TEX[tipo] = c);
   }
-  function dTextura(ctx, el, P) { var t = textura(lum(cor(P, el.cor)) < 0.3 ? 'escuro' : 'claro'), w = el.h * 0.8, x; if (!t) return; if (el.cor === 'destaque' || P.fundo === P.marca) ctx.globalAlpha *= 0.45; for (x = el.x; x < el.x + el.w; x += w) ctx.drawImage(t, 0, 0, t.width, t.height, x, el.y, w + 0.5, el.h); }
-  function caixa(ctx, x, y, w, h, r, rasgo) {
-    if (rasgo) { rasga(ctx, x, y, w, h, rasgo); return; }
+  function dTextura(ctx, el, P) { var t = textura(el.grao ? 'grao' : lum(cor(P, el.cor)) < 0.3 ? 'escuro' : 'claro'), w = el.h * 0.8, x; if (!t) return; if (el.cor === 'destaque' || P.fundo === P.marca) ctx.globalAlpha *= 0.45; for (x = el.x; x < el.x + el.w; x += w) ctx.drawImage(t, 0, 0, t.width, t.height, x, el.y, w + 0.5, el.h); }
+  function caixa(ctx, x, y, w, h, r, rasgo, passo) {
+    if (rasgo) { rasga(ctx, x, y, w, h, rasgo, passo); return; }
     var q = r instanceof Array ? r : [r, r, r, r], m = Math.min(w, h) / 2; q = q.map(function (v) { return Math.max(0, Math.min(v || 0, m)); });
     ctx.beginPath(); ctx.moveTo(x + q[0], y); ctx.lineTo(x + w - q[1], y); ctx.arcTo(x + w, y, x + w, y + q[1], q[1]); ctx.lineTo(x + w, y + h - q[2]); ctx.arcTo(x + w, y + h, x + w - q[2], y + h, q[2]); ctx.lineTo(x + q[3], y + h); ctx.arcTo(x, y + h, x, y + h - q[3], q[3]); ctx.lineTo(x, y + q[0]); ctx.arcTo(x, y, x + q[0], y, q[0]); ctx.closePath();
   }
@@ -185,7 +192,7 @@ var MO = (function () {
   function dFoto(ctx, el, P, R, perfil, semCam) {
     var rg = rasgoDe(el, perfil), im = el.foto && R && R.fotos && R.fotos[el.foto], w = el.w, h = el.h, m = Math.min(w, h);
     ctx.save(); if (el.moldura) { ctx.fillStyle = cor(P, el.moldura); var b = m * 0.045; caixa(ctx, el.x - b, el.y - b, w + 2 * b, h + (el.pe ? m * 0.2 : 2 * b), 4); ctx.fill(); }
-    if (el.raio === 'c') caixa(ctx, el.x, el.y, w, h, m / 2); else if (el.raio === 'arco') caixa(ctx, el.x, el.y, w, h, [m / 2, m / 2, 0, 0]); else caixa(ctx, el.x, el.y, w, h, el.raio || 0, rg);
+    if (el.raio === 'c') caixa(ctx, el.x, el.y, w, h, m / 2); else if (el.raio === 'arco') caixa(ctx, el.x, el.y, w, h, [m / 2, m / 2, 0, 0]); else caixa(ctx, el.x, el.y, w, h, el.raio || 0, rg, el.passo);
     ctx.clip();
     if (im && im.width) {
       var z = Math.max(w / im.width, h / im.height) * (el.zoom || 1), iw = im.width * z, ih = im.height * z;
@@ -211,7 +218,7 @@ var MO = (function () {
     else if (el.k === 'm') dCardapio(ctx, el, P, perfil);
     else if (el.k === 'f') dFoto(ctx, el, P, R, perfil, semCam);
     else if (el.k === 'r') {
-      caixa(ctx, el.x, el.y, el.w, el.h, el.raio === 'c' ? 1e5 : el.raio || 0, rasgoDe(el, perfil));
+      caixa(ctx, el.x, el.y, el.w, el.h, el.raio === 'c' ? 1e5 : el.raio || 0, rasgoDe(el, perfil), el.passo);
       if (el.contorno) { ctx.lineWidth = el.contorno; ctx.strokeStyle = cor(P, el.cor); if (el.traco) ctx.setLineDash([el.traco, el.traco]); ctx.stroke(); } else { ctx.fillStyle = cor(P, el.cor); ctx.fill(); if (el.trava && el.op === undefined && perfil.estilo && perfil.estilo.textura) { if (el.rasgo || el.rot) ctx.clip(); dTextura(ctx, el, P); } }
     } else if (el.k === 'b') { ctx.translate(el.x, el.y); pincel(ctx, el, el.w, el.h); ctx.fillStyle = cor(P, el.cor); ctx.fill(); }
     else if (el.k === 'g') {
@@ -268,7 +275,7 @@ var MO = (function () {
     p.els.slice(0, 400).forEach(function (e) {
       if (!e || !M.TIPOS[e.k]) return; var x = { k: e.k, x: n(e.x, -tot, tot * 2, 0), y: n(e.y, -o.h, o.h * 2, 0), w: n(e.w, 2, tot * 2, 100), h: n(e.h, 2, o.h * 2, 100) }, k;
       if (!o.continuo) x.p = Math.round(n(e.p, 0, o.n - 1, 0));
-      ['tam', 'min', 'peso', 'entre', 'esp', 'rot', 'op', 'zoom', 'dx', 'dy', 'escurece', 'contorno', 'forca', 'passo', 'sem', 'traco', 'caixa', 'vazado', 'pe', 'inv', 'forte', 'trava'].forEach(function (c) { if (typeof e[c] === 'number' && isFinite(e[c])) x[c] = e[c]; else if (e[c] === true) x[c] = 1; });
+      ['tam', 'min', 'peso', 'entre', 'esp', 'rot', 'op', 'zoom', 'dx', 'dy', 'escurece', 'contorno', 'forca', 'passo', 'sem', 'traco', 'caixa', 'vazado', 'pe', 'inv', 'forte', 'px', 'grao', 'trava'].forEach(function (c) { if (typeof e[c] === 'number' && isFinite(e[c])) x[c] = e[c]; else if (e[c] === true) x[c] = 1; });
       ['cor', 'cor2', 'tarja', 'moldura'].forEach(function (c) { if (typeof e[c] === 'string' && ok.test(e[c])) x[c] = e[c]; }); if (e.k === 't' && typeof e.contorno === 'string' && ok.test(e.contorno)) x.contorno = e.contorno;
       if (M.ESQ[e.e]) x.e = e.e; if (e.fonte === 'titulo') x.fonte = 'titulo'; if (/^[tblr]{1,4}$/.test(e.rasgo || '')) x.rasgo = e.rasgo; if (/^[lcr]$/.test(e.al)) x.al = e.al; if (/^[tmb]$/.test(e.va)) x.va = e.va; if (e.dir === 'h') x.dir = 'h';
       if (typeof e.raio === 'number') x.raio = n(e.raio, 0, 4000, 0); else if (e.raio === 'c' || e.raio === 'arco') x.raio = e.raio;

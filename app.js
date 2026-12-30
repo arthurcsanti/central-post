@@ -3,7 +3,7 @@
   'use strict';
   const P = PO, B = P.banco, esc = P.esc, pl = P.pl, $ = i => document.getElementById(i);
   const IC = { montar: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15.5 9h.01', modelos: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z', pecas: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', marca: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', tema: 'M12 3a9 9 0 1 0 0 18c1.7 0 2.2-1.2 1.6-2.4-.7-1.5.3-3.1 2-3.1H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01' };
-  const LETRAS = ['Inter', 'Caveat', 'Arial', 'Georgia', 'Trebuchet MS', 'Verdana', 'Times New Roman', 'Courier New'], MAXFOTOS = 20, MAXTELAS = 18;
+  const LETRAS = ['Inter', 'Red Hat Display', 'Annie Use Your Telescope', 'Caveat', 'Arial', 'Georgia', 'Trebuchet MS', 'Verdana', 'Times New Roman', 'Courier New'], MAXFOTOS = 20, MAXTELAS = 18;
   const zero = () => ({ fotos: [], modo: 'continuo', estilo: 'faixa', esq: 'escuro', formato: 'post', titulo: '', apoio: '', textos: '', fim: '', chamada: '' });
   Object.assign(P, { perfis: [], pecas: [], fontes: [], cfg: { id: 'cfg' }, perfil: null, tudo: [], aba: 'montar', E: null, G: zero(), telas: {}, acoes: Object.assign({}, P.nuvem.acoes), muda: {} });
   const icone = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -319,7 +319,7 @@
 
   // ---------- marca ----------
   const prontas = new Set();
-  async function letra(n) { if (prontas.has(n)) return true; const f = P.fontes.find(x => x.nome === n); try { if (f) { const r = await B.ler('fontes', f.id), x = await new FontFace(n, r.buf, { weight: '100 900' }).load(); document.fonts.add(x); } else if (n === 'Inter' || n === 'Caveat') await Promise.all([400, 600, 700, 800].map(w => document.fonts.load(w + ' 20px "' + n + '"'))); else return LETRAS.includes(n); prontas.add(n); return true; } catch (e) { console.warn(e); return false; } }
+  async function letra(n) { if (prontas.has(n)) return true; const f = P.fontes.find(x => x.nome === n); try { if (f) { const r = await B.ler('fontes', f.id), x = await new FontFace(n, r.buf, { weight: '100 900' }).load(); document.fonts.add(x); } else if (/^(Inter|Caveat|Red Hat Display|Annie Use Your Telescope)$/.test(n)) await Promise.all([300, 400, 600, 700, 800].map(w => document.fonts.load(w + ' 20px "' + n + '"'))); else return LETRAS.includes(n); prontas.add(n); return true; } catch (e) { console.warn(e); return false; } }
   P.letrasDe = p => [...new Set(['titulo', 'texto', 'extra'].flatMap(k => p.fontes[k] ? [p.fontes[k].familia, p.fontes[k].reserva] : []).filter(Boolean))];   // a reserva entra quando falta o arquivo da principal
   async function usarPerfil(id) { const p = P.perfis.find(x => x.id === id) || P.perfis[0]; await Promise.all(['Inter'].concat(P.letrasDe(p)).map(letra)); await verMinis([p.logo, p.logoEscura]); P.perfil = p; P.tudo = CAT.todos(p); prontos = new Map(); }
   P.muda.marca = async v => { P.E = null; await usarPerfil(v); guardaCfg(); des(1); };

@@ -148,6 +148,58 @@ var DZ = (function () {
     reelsicone: function (C, t) { var q = 380; return [fundo(C), I(t.ic || 'fogo', C.W / 2 - q / 2, C.H * 0.26, q, 'tinta', { esp: 5.5 }), TI(t.t, C.x, C.H * 0.49, C.w, 380, 160, { al: 'c', va: 'm', caixa: 1 }), B(C.W / 2 - 180, C.H * 0.71, 360, 28), T('apoio', t.s, C.x, C.H * 0.74, C.w, 80, 42, { al: 'c', va: 'm', cor: 'apoio' })]; },
     reelsfaixa: function (C, t) { return [fundo(C), F(0, 0, C.W, C.H, { escurece: 0.15 }), { k: 'b', x: -30, y: C.H * 0.42, w: C.W + 60, h: 330, cor: 'destaque', sem: 4, rot: -3 }, TI(t.t, C.x, C.H * 0.42 + 40, C.w, 250, 150, { al: 'c', va: 'm', cor: 'sobre', cor2: 'sobre', rot: -3, caixa: 1 })]; } };
 
+  // ===== cara nova: retrato 3:4 (1080 x 1440), papel em 4:5. Medidas em pixels da página; em outra altura, as posições acompanham =====
+  // px = tamanho exato, sem a escala da fonte de título da marca. forte: 700 = peso da palavra entre asteriscos. op: 1 no fundo = liso, sem textura
+  function alt(C, base) { var k = C.H / base; return function (v) { return Math.round(v * k); }; }
+  function X(id, txt, x, y, w, h, tam, peso, o) { var e = T(id, txt, x, y, w, h, tam, o); e.peso = peso; e.px = 1; return e; }
+  function XT(txt, x, y, w, h, tam, o) { var e = TI(txt, x, y, w, h, tam, o); e.px = 1; if (!e.entre) e.entre = 1.04; return e; }
+  function XM(id, txt, x, y, w, h, tam, peso, o) { var e = X(id, txt, x, y, w, h, tam, peso, o); e.caixa = 1; e.esp = 0.18; e.va = e.va || 'm'; return e; }
+  function XP(id, txt, x, y, w, h, tam, o) { var e = T(id, txt, x, y, w, h, tam, o); e.fonte = 'titulo'; e.px = 1; e.va = 'm'; e.entre = 1.04; return e; }
+  function liso(C) { return R(0, 0, C.W, C.H, 'fundo', { trava: 1, op: 1 }); }
+  function tira(x, y, w, h) { return RG(x, y, w, h, 'destaque', 'tblr'); }
+  function escuro(C, y, h, forca, inv) { var g = G(C, y, h, forca); if (inv) g.inv = 1; return g; }
+  function carvao(C) { var y = alt(C, 1440); return [liso(C)].concat([[-60, 190, 17], [1130, 170, 3], [1405, 120, 1.5]].map(function (b) { return RG(-190, y(b[0]), C.W + 380, b[1], 'faixa', 'tb', { rot: b[2], trava: 1, op: 1, passo: 46 }); })); }
+  function boi(cx, y, t, cor) { return simbolo(cx - t / 2, y, t, cor || 'texto'); }
+
+  S.zprato = function (C, t) { var y = alt(C, 1440), d = String(t.t || '').length > 27 || /\n/.test(t.t || '') ? 200 : 150; return [liso(C), F(0, 0, C.W, C.H), escuro(C, 0, y(480), 0.72, 1), X('titulo', t.t, 150, y(92), 510, y(102), 38, 600, { entre: 1.2 }), X('apoio', t.s, 150, y(d), 510, y(112), 26, 400, { entre: 1.32 }), XP('preco', t.n, 698, y(92), 220, y(100), 78, { al: 'r' }), boi(C.W / 2, C.H - 77 - 96, 96)]; };
+  S.zmenu = function (C, t) {
+    var y = alt(C, 1440), o = carvao(C).concat([XT(t.t, 150, y(92), 768, y(150), 64, { cor: 'tinta' })]);
+    (t.l || []).slice(0, 4).forEach(function (s, i) { var p = s.split('|').map(function (v) { return v.trim(); }), a = y(292 + 216 * i), h = p[0].length > 29 ? 92 : 50, n = i + 1; o.push(X('prato' + n, p[0], 150, a, 540, h, 38, 600, { entre: 1.2, min: 30 }), X('descricao' + n, p[1] || '', 150, a + h + 4, 540, y(192) - h - 4, 26, 400, { entre: 1.3 }), XP('preco' + n, p[2] || '', 698, a, 220, y(140), 74, { al: 'r' })); });
+    return o.concat([XM('rodape', t.a, 150, y(1328) - 8, 640, 46, 22, 600), boi(868, y(1328) - 50, 100)]);
+  };
+  S.zcapa = function (C, t) { var y = alt(C, 1440); return [liso(C), F(0, 0, C.W, C.H), escuro(C, y(640), C.H - y(640), 0.86), boi(246, y(1086) - 52, 105), R(368, y(983), 2, y(206), 'texto'), XM('olho', t.o, 423, y(983) - 13, 540, 44, 30, 600), XT(t.t, 423, y(1036), 560, y(130), 132, { va: 'm', entre: 0.96 }), XM('apoio', t.s, 423, y(1189) - 34, 560, 36, 21, 600)]; };
+  S.zduvidacapa = function (C, t) { var y = alt(C, 1440); return [liso(C), F(0, 0, C.W, C.H), escuro(C, y(620), C.H - y(620), 0.8), X('titulo', t.t, 106, y(1200) - 360, 520, 360, 58, 300, { va: 'b', entre: 1.2, forte: 700 }), simbolo(106, y(1236), 102, 'texto')]; };
+  function zduv(C, t, esq, prato) {
+    var y = alt(C, 1440), x = esq ? 128 : 578, w = esq ? 500 : 420, o = [liso(C)];
+    o.push(esq ? F(650, 0, C.W - 650, C.H) : F(0, 0, 520, C.H), esq ? RG(-40, -40, 753, C.H + 80, 'fundo', 'r', { trava: 1, op: 1, passo: 52 }) : RG(454, -40, C.W - 414, C.H + 80, 'fundo', 'l', { trava: 1, op: 1, passo: 52 }));
+    if (prato) o.push(F(211, y(725) - 291, 582, 582, { raio: 'c' }));
+    return o.concat([X('titulo', t.t, x, y(116), w, y(300), 60, 300, { entre: 1.17, forte: 700, cor: 'fundoclaro', min: 36 }), simbolo(prato ? 884 : x, y(670), 98, 'fundoclaro'), X('corpo', t.c || t.s, x, y(1130), w, y(1300) - y(1130) + 6, 38, 400, { entre: 1.17, cor: 'fundoclaro', min: 36 })]);
+  }
+  S.zduvida = function (C, t) { return zduv(C, t, 0, 0); }; S.zduvidaesq = function (C, t) { return zduv(C, t, 1, 0); }; S.zduvidaprato = function (C, t) { return zduv(C, t, 0, 1); };
+  S.zevento = function (C, t) { var y = alt(C, 1440); return carvao(C).concat([{ k: 'l', x: C.W / 2 - 120, y: y(82), w: 240, h: 84, al: 'c', cor: 'tinta' }, F(0, y(515), C.W, C.H - y(515), { rasgo: 't', passo: 52 }), XT(t.t, 70, y(200), C.W - 140, y(160), 140, { al: 'c', va: 'm' }), tira(293, y(376), 494, 72), XM('data', t.a, 309, y(376), 462, 72, 25, 700, { al: 'c', cor: 'sobreclaro' })]); };
+  S.zprograma = function (C, t) {
+    var y = alt(C, 1440), l = (t.l || []).slice(0, 6), y0 = y(520) + (6 - l.length) * y(122) / 2, o = [liso(C), F(0, 0, C.W, C.H, { escurece: 0.6 }), XT(t.t, 90, y(330), C.W - 180, y(130), 104, { al: 'c', va: 'm' })];
+    l.forEach(function (s, i) { var a = y0 + y(122) * i; if (i) o.push(R(C.W / 2 - 200, a, 400, 2, 'texto', { op: 0.45 })); o.push(XM('item' + (i + 1), s, 110, a + 10, C.W - 220, y(122) - 20, 27, 600, { al: 'c' })); });
+    return o.concat([boi(C.W / 2, y(1290), 104)]);
+  };
+  S.ztres = function (C, t) {
+    var y = alt(C, 1440), l = t.l || [], o = carvao(C).concat([boi(C.W / 2, y(46), 104), XM('olho', t.o, 90, y(446) - 6, C.W - 180, 50, 29, 600, { al: 'c' }), XT(t.t, 70, y(500), C.W - 140, y(160), 140, { al: 'c', va: 'm' })]), q = [[232, 170], [540, 230], [848, 170]];
+    q.forEach(function (c, i) { o.push(F(c[0] - c[1] / 2, y(915) - c[1] / 2, c[1], c[1], { raio: 'c' }), XM('etapa' + (i + 1), l[i], c[0] - 140, y(724), 280, 40, 21, 700, { al: 'c' })); if (i) o.push(XM('mais' + i, '+', (c[0] + q[i - 1][0]) / 2 - 20, y(724), 40, 40, 21, 700, { al: 'c', esp: 0 })); });
+    return o.concat([{ k: 'l', x: C.W / 2 - 110, y: y(1300), w: 220, h: 80, al: 'c', cor: 'texto' }]);
+  };
+  function folha(C, y, h, lados, rot) { return RG(-120, y, C.W + 240, h, 'faixa', lados, { rot: rot, trava: 1, grao: 1, passo: 30 }); }
+  function papel(C) { return R(0, 0, C.W, C.H, 'fundo', { trava: 1, grao: 1 }); }
+  S.zpapelcapa = function (C, t) { var y = alt(C, 1350); return [papel(C), folha(C, y(470), y(290), 'tb', -7), folha(C, y(1010), y(520), 't', -4)].concat([{ k: 'l', x: C.W / 2 - 150, y: y(156), w: 300, h: 100, al: 'c', cor: 'texto' }, XT(t.t, 80, y(420), C.W - 160, y(304), 146, { al: 'c', va: 'm', entre: 1.02 }), RG(297, y(798), 486, 88, 'faixa', 'tblr'), XM('olho', t.o, 317, y(798), 446, 88, 28, 700, { al: 'c' }), XM('apoio', t.s, 90, y(1076) - 8, C.W - 180, 50, 25, 600, { al: 'c' }), boi(C.W / 2, y(1172), 96)]); };
+  S.zpapelitens = function (C, t) {
+    var y = alt(C, 1350), l = (t.l || []).slice(0, 9), o = [papel(C), folha(C, y(70), y(560), 'tb', -5), XT(t.t, 96, y(214), C.W - 192, y(142), 130, { va: 'm' }), X('apoio', t.s, 96, y(368), C.W - 192, 44, 28, 400, { forte: 700, va: 'm' })];
+    l.forEach(function (s, i) { var a = y(436 + 82 * i); if (i) o.push(R(96, a, C.W - 192, 2, 'linha')); o.push(X('item' + (i + 1), s, 96, a + 4, C.W - 192, y(82) - 6, 35, 400, { va: 'm' })); });
+    return o.concat([simbolo(C.W - 96 - 76, y(1220), 76, 'texto')]);
+  };
+  S.zfrase = function (C, t) { var y = alt(C, 1440); return [liso(C), F(0, 0, C.W, C.H), escuro(C, y(700), C.H - y(700), 0.7), XT(t.t, 100, Math.round(C.H * 0.72) - 100, C.W - 200, 200, 58, { al: 'c', va: 'm', entre: 1.12 }), boi(C.W / 2, y(1236), 118)]; };
+  S.zpreco = function (C, t) { var y = alt(C, 1440); return [liso(C), F(0, 0, C.W, C.H), escuro(C, y(640), C.H - y(640), 0.86), XT(t.t, 40, y(880), C.W - 80, y(204), 190, { al: 'c', va: 'm', entre: 0.98 }), tira(200, y(1120), 196, 74), XP('preco', t.n, 212, y(1120), 172, 74, 52, { al: 'c', cor: 'sobreclaro' }), X('apoio', t.s, 424, y(1120), 540, 74, 36, 300, { va: 'm', forte: 700, entre: 1.05 }), { k: 'l', x: C.W / 2 - 145, y: y(1270), w: 290, h: 96, al: 'c', cor: 'texto' }]; };
+  S.zbloco = function (C, t) { var y = alt(C, 1440); return [liso(C), F(0, 0, C.W, y(576) + 50), RG(-40, y(576), C.W + 80, C.H - y(576) + 40, 'fundo', 't', { trava: 1, op: 1, passo: 52 }), boi(C.W / 2, y(690), 112, 'fundoclaro'), X('titulo', t.t, 130, y(830), C.W - 260, y(480), 54, 300, { al: 'c', va: 'm', entre: 1.24, forte: 700, cor: 'fundoclaro', min: 36 })]; };
+  S.zreel = function (C, t) { var m = Math.round(C.H * 0.52); return [liso(C), F(0, 0, C.W, C.H), escuro(C, C.H * 0.34, C.H * 0.66, 0.8), XT(t.t, 70, m - 90, C.W - 140, 180, 150, { al: 'c', va: 'm' }), tira(293, m + 120, 494, 76), XM('data', t.a, 309, m + 120, 462, 76, 26, 700, { al: 'c', cor: 'sobreclaro' }), X('apoio', t.s, 140, m + 236, C.W - 280, 120, 38, 600, { al: 'c', entre: 1.28 })]; };
+
   // ===== páginas deitadas (apresentação 1920 x 1080) e A4 em pé (1240 x 1754) =====
   var A = D.slide = {}, m = 130;
   function sl(C, cor) { return fundo(C, cor); } function marca(C) { return L(C.W - m - 420, C.H - 110, 420, 54, 'r'); }
